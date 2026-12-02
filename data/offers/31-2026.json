@@ -1,0 +1,72 @@
+{
+ "nr": "31-2026",
+ "datum": "28/11/2026",
+ "betreff": "Angebot – Fassaden- und Innenarbeiten",
+ "kunde": {
+  "zeilen": [
+   "ahmad alhomada",
+   "35061 fridberg",
+   "kjkdk 5"
+  ]
+ },
+ "bloecke": [
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung – Fassadenarbeiten:",
+   "nummer_start": 1,
+   "zeilen": [
+    {
+     "titel": "Fassadenarbeiten",
+     "text": "",
+     "punkte": [
+      "Reinigung mit Hochdruck",
+      "Reparatur von Rissen",
+      "Streichen"
+     ]
+    }
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Preis",
+   "art": "netto",
+   "betrag": 9500,
+   "betrag_text": "",
+   "hinweis": "Mit Gerüst",
+   "mwst": "Zzgl. gesetzlicher MwSt."
+  },
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung – Innenarbeiten:",
+   "nummer_start": 1,
+   "zeilen": [
+    {
+     "titel": "Innenarbeiten",
+     "text": "",
+     "punkte": [
+      "Streichen von 3 Räumen"
+     ]
+    }
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Preis",
+   "art": "netto",
+   "betrag": 4200,
+   "betrag_text": "",
+   "hinweis": "",
+   "mwst": "Zzgl. gesetzlicher MwSt."
+  },
+  {
+   "typ": "text",
+   "titel": "Voraussichtliche Arbeitsdauer:",
+   "absaetze": [
+    "3 Wochen"
+   ]
+  }
+ ],
+ "schlusstext": "",
+ "gespeichert": "2026-11-29T15:00:38.421Z",
+ "status": "storniert"
+}

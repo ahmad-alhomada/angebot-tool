@@ -1,0 +1,15 @@
+{
+  "nr": "28-2026", "datum": "28/10/2026", "betreff": "Angebot – Umbau- und Renovierungsarbeiten",
+  "kunde": { "zeilen": ["Franziska und Maximilian Stelz", "35037 Marburg", "Am Grün 32"] },
+  "bloecke": [
+    { "typ": "tabelle", "titel": "Leistungsbeschreibung:", "zeilen": [
+      { "titel": "Abbrucharbeiten", "punkte": ["Fachgerechter Abbruch der vorhandenen Trennwand", "Demontage der vorhandenen Elektroinstallationen im betroffenen Bereich", "Abtransport des anfallenden Bauschutts"] },
+      { "titel": "Wand- und Deckenarbeiten", "punkte": ["Schließen sämtlicher Löcher und Wandanschlüsse nach dem Wandabbruch", "Beidseitige Spachtelarbeiten an den betroffenen Wandflächen", "Verspachteln und Ausbessern der Deckenanschlüsse", "Vorbereitung der Oberflächen für den Anstrich", "Streichen der gesamten Deckenflächen auf beiden Seiten"] },
+      { "titel": "Bodenarbeiten – ca. 70 m²", "punkte": ["Entfernen des vorhandenen Vinyl- bzw. Laminatbodens", "Vorbereitung und Reinigung des Untergrundes", "Spachteln und Nivellieren der Bodenflächen", "Fachgerechte Verlegung des neuen Bodenbelags", "Zuschneiden und Montieren der Fußleisten"] },
+      { "titel": "Elektroarbeiten", "punkte": ["Demontage der vorhandenen Steckdosen und Lichtschalter", "Montage neuer Steckdosen und Lichtschalter", "Erforderliche Anpassungen der Elektroinstallation im betroffenen Bereich"] },
+      { "titel": "Entsorgung und Abschlussarbeiten", "punkte": ["Einsammeln und Abtransport sämtlicher anfallender Bauabfälle", "Fachgerechte Entsorgung der abgebrochenen Wand und alten Bodenbeläge", "Grobreinigung der Arbeitsbereiche nach Fertigstellung"] }
+    ] },
+    { "typ": "text", "titel": "Voraussichtliche Arbeitsdauer", "absaetze": ["Ca. **10–12 Arbeitstage** mit drei Mitarbeitern, abhängig von den örtlichen Gegebenheiten und den erforderlichen Trocknungszeiten"] },
+    { "typ": "preis", "bezeichnung": "Preis", "art": "netto", "betrag": 12000, "hinweis": "Inklusive Material (ohne Boden)" }
+  ]
+}

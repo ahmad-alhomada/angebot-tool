@@ -1,0 +1,198 @@
+{
+ "nr": "29-2026",
+ "datum": "28/11/2026",
+ "betreff": "Angebot – Sanierung Mehrfamilienhaus",
+ "kunde": {
+  "zeilen": [
+   "Muster GmbH",
+   "z. Hd. Herr Beispiel",
+   "60311 Frankfurt am Main",
+   "Beispielstraße 12"
+  ]
+ },
+ "bloecke": [
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung – Wohnung EG:",
+   "zeilen": [
+    {
+     "titel": "EG – Position 1",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "EG – Position 2",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "EG – Position 3",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "EG – Position 4",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "EG – Position 5",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "EG – Position 6",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "EG – Position 7",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    }
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Preis EG",
+   "art": "netto",
+   "betrag": 18450.5,
+   "hinweis": "Handarbeit inklusive Gerüst"
+  },
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung – Wohnung 1. OG:",
+   "zeilen": [
+    {
+     "titel": "OG – Position 1",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 1 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "OG – Position 2",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 2 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "OG – Position 3",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 3 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "OG – Position 4",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 4 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "OG – Position 5",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 5 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "OG – Position 6",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 6 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "OG – Position 7",
+     "punkte": [
+      "Arbeitsschritt 1 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 2 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 3 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich",
+      "Arbeitsschritt 4 zur Position 7 mit ausführlicher Beschreibung der Leistung im betroffenen Bereich"
+     ]
+    }
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Preis 1. OG",
+   "art": "netto",
+   "betrag": 21200
+  },
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung – Fassade:",
+   "zeilen": [
+    {
+     "text": "Gerüst fachgerecht aufbauen und Arbeitsbereich absichern."
+    },
+    {
+     "text": "Gesamte Fassade mit einem Hochdruckreiniger gründlich reinigen."
+    },
+    {
+     "text": "Fassadenflächen ausbessern (Putzschäden reparieren sowie Fugen und Risse mit geeignetem Acryl ausbessern)."
+    },
+    {
+     "text": "Gerüst abbauen und Baustelle sauber übergeben."
+    }
+   ]
+  },
+  {
+   "typ": "text",
+   "titel": "Voraussichtliche Arbeitsdauer",
+   "absaetze": [
+    "Ca. **8 Wochen** insgesamt.",
+    "Beginn nach Absprache: [Startdatum]"
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Preis Fassade",
+   "art": "netto",
+   "betrag": 11970
+  }
+ ]
+}

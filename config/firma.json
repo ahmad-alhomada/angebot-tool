@@ -1,0 +1,21 @@
+{
+  "name": "EM Bauservice",
+  "adresse": "Auf der Rothecke 6, 35108 Allendorf Eder",
+  "email": "info@em24service.de",
+  "telefon": "015671026349",
+  "ansprechpartner": "Emad Aldeen Alhamwe",
+  "steuernummer": "02780 163311",
+  "web": "em24service.de",
+  "unterzeichner": "Emad Aldeen Alhamwe",
+  "funktion": "Der Geschäftsführer",
+  "grussformel": "Mit freundlichen Grüßen",
+  "schlusstext": "Wir hoffen, Ihnen mit diesem Angebot weiterzuhelfen und freuen uns auf Ihre Rückmeldung. Bei Fragen stehen wir Ihnen gerne zur Verfügung.",
+  "zeitzone": "Europe/Berlin",
+  "mwstModus": "gesetzlich",
+  "mwstSatz": 19,
+  "kleinText": "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
+  "nummerFormat": "{N}-{YYYY}",
+  "nummerStellen": 0,
+  "nummerJahresreset": true,
+  "reservierungStunden": 24
+}

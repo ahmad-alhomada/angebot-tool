@@ -1,0 +1,74 @@
+{
+ "nr": "32-2026",
+ "datum": "29/11/2026",
+ "betreff": "Angebot – Umbau- und Renovierungsarbeiten",
+ "kunde": {
+  "zeilen": [
+   "Franziska und Maximilian Stelz",
+   "35037 Marburg",
+   "Am Grün 32"
+  ]
+ },
+ "bloecke": [
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung:",
+   "nummer_start": 1,
+   "zeilen": [
+    {
+     "titel": "Bodenarbeiten",
+     "text": "ca. 70 m²",
+     "punkte": [
+      "Entfernen des vorhandenen Vinyl- bzw. Laminatbodens",
+      "Vorbereitung und Reinigung des Untergrundes",
+      "Zuschneiden und Montieren der Fußleisten"
+     ]
+    },
+    {
+     "titel": "Elektroarbeiten",
+     "text": "",
+     "punkte": [
+      "Demontage der vorhandenen Steckdosen und Lichtschalter",
+      "Montage neuer Steckdosen und Lichtschalter",
+      "Erforderliche Anpassungen der Elektroinstallation im betroffenen Bereich"
+     ]
+    },
+    {
+     "titel": "Entsorgung und Abschlussarbeiten",
+     "text": "",
+     "punkte": [
+      "Einsammeln und Abtransport sämtlicher anfallender Bauabfälle",
+      "Fachgerechte Entsorgung der abgebrochenen Wand und alten Bodenbeläge",
+      "Grobreinigung der Arbeitsbereiche nach Fertigstellung"
+     ]
+    }
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Preis",
+   "art": "netto",
+   "betrag": 12000,
+   "betrag_text": "",
+   "hinweis": "Inklusive Material ohne Boden",
+   "mwst": "Zzgl. gesetzlicher MwSt."
+  },
+  {
+   "typ": "text",
+   "titel": "Voraussichtliche Arbeitsdauer",
+   "absaetze": [
+    "Ca. 10–12 Arbeitstage mit drei Mitarbeitern, abhängig von den örtlichen Gegebenheiten und den erforderlichen Trocknungszeiten."
+   ]
+  },
+  {
+   "typ": "text",
+   "titel": "Hinweis:",
+   "absaetze": [
+    "Die Entsorgung des Mülls liegt in der Verantwortung des Wohnungseigentümers."
+   ]
+  }
+ ],
+ "schlusstext": "",
+ "gespeichert": "2026-12-01T06:17:02.182Z",
+ "status": "storniert"
+}

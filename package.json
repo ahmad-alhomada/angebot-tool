@@ -1,0 +1,16 @@
+{
+  "name": "em-angebot-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Angebots-Generator für EM Bauservice (Groq + festes Layout)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node lib/selftest.js && node test/llm.unit.js && node test/store.unit.js"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "express": "^5.3.0",
+    "pdf-lib": "^1.17.1"
+  }
+}

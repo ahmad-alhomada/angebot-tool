@@ -1,0 +1,77 @@
+{
+ "nr": "29-2026",
+ "datum": "30/11/2026",
+ "betreff": "Angebot – Trockenbau- und Innenausbauarbeiten",
+ "kunde": {
+  "zeilen": [
+   "Frau Regina Kramer (Studienkreiz)",
+   "35088 Frankenberg eder",
+   "Neu städter str 25"
+  ]
+ },
+ "bloecke": [
+  {
+   "typ": "tabelle",
+   "titel": "Leistungsbeschreibung:",
+   "nummer_start": 1,
+   "zeilen": [
+    {
+     "titel": "",
+     "text": "Abtrennung und Herstellung von vier separaten Zimmern mittels Trockenbaukonstruktion.",
+     "punkte": []
+    },
+    {
+     "titel": "",
+     "text": "Herstellung der Unterkonstruktion und Beplankung mit Rigipsplatten.",
+     "punkte": []
+    },
+    {
+     "titel": "",
+     "text": "Fachgerechtes Verspachteln und Schleifen der neu errichteten Trockenbauwände.",
+     "punkte": []
+    },
+    {
+     "titel": "",
+     "text": "Lieferung und Montage von vier Zimmertüren inklusive Türzargen.",
+     "punkte": []
+    },
+    {
+     "titel": "",
+     "text": "Elektroinstallation inklusive einer Steckdose und einer Lampe pro Zimmer.",
+     "punkte": []
+    },
+    {
+     "titel": "",
+     "text": "Grundierung und Anstrich der neu errichteten Rigipswände.",
+     "punkte": []
+    },
+    {
+     "titel": "",
+     "text": "Abtransport und fachgerechte Entsorgung sämtlicher anfallender Bauabfälle und Materialreste.",
+     "punkte": []
+    }
+   ]
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Gesamtpreis",
+   "art": "netto",
+   "betrag": 11700,
+   "betrag_text": "",
+   "hinweis": "Inklusive aller erforderlichen Arbeits- und Materialkosten.",
+   "mwst": "Zzgl. gesetzlicher MwSt."
+  },
+  {
+   "typ": "preis",
+   "bezeichnung": "Gesamtpreis brutto",
+   "art": "brutto",
+   "betrag": 13923,
+   "betrag_text": "",
+   "hinweis": "MwSt.: 2.223,00 €",
+   "mwst": ""
+  }
+ ],
+ "schlusstext": "",
+ "gespeichert": "2026-12-01T06:18:24.113Z",
+ "status": "gesendet"
+}

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد عروض الأسعار</title>
+<style>
+  :root { --bg:#f4f6fa; --card:#fff; --ink:#1b2430; --mute:#667085; --line:#d9dee7; --blue:#0070c0; --blue-d:#0a5a9c; --warn:#fff4cc; --warn-l:#e6c45a; --err:#fdecec; --ok:#e7f6ec; --ok-l:#8fcea3; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111722; --card:#1a2231; --ink:#e8edf5; --mute:#9aa6b8; --line:#2c3749; --blue:#4aa3e8; --blue-d:#6bb6ef; --warn:#3b3417; --warn-l:#7a6a22; --err:#3a1c1c; --ok:#17301f; --ok-l:#2f6b45; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif; }
+  header { padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header nav { display:flex; gap:4px; }
+  header nav a { padding:6px 14px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:14px; }
+  header nav a:hover { background:rgba(0,112,192,.10); } header nav a.on { background:var(--blue); color:#fff; }
+  header .nr { margin-inline-start:auto; color:var(--mute); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(320px, 440px) 1fr; gap:16px; padding:16px; align-items:start; }
+  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } .work { position:static !important; height:auto !important; min-height:80vh; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .hint { color:var(--mute); font-size:13px; margin:4px 0 8px; }
+  textarea, input { width:100%; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  textarea { resize:vertical; min-height:96px; }
+  textarea:focus, input:focus { outline:2px solid var(--blue); outline-offset:-1px; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; color:inherit; border-radius:8px; padding:8px 14px; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+  button.primary:hover { background:var(--blue-d); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.small { padding:3px 9px; font-size:13px; }
+  button.danger { color:#b00020; border-color:#e3b0b8; }
+  button[hidden] { display:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1; min-width:120px; } .row > button { flex:0 0 auto; }
+  .msg { border-radius:8px; padding:8px 12px; margin-top:10px; font-size:14px; }
+  .msg.warn { background:var(--warn); border:1px solid var(--warn-l); }
+  .msg.ok { background:var(--ok); border:1px solid var(--ok-l); }
+  .msg.err { background:var(--err); border:1px solid #d77; }
+  .msg ul { margin:4px 0 0; padding-inline-start:20px; }
+  .de { direction:ltr; text-align:left; }
+  .cur { font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .badge { display:inline-block; padding:0 9px; border-radius:99px; font-size:12px; border:1px solid var(--line); }
+  .badge.gesendet { background:rgba(0,112,192,.15); } .badge.angenommen { background:var(--ok); } .badge.abgelehnt { background:var(--warn); } .badge.storniert { background:var(--err); }
+  .hist div { display:flex; gap:10px; padding:6px 4px; border-bottom:1px solid var(--line); cursor:pointer; font-size:13.5px; align-items:center; }
+  .hist div:hover { background:rgba(0,112,192,.08); }
+  .hist .k { flex:1; direction:ltr; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .more { display:block; text-align:center; margin-top:8px; font-size:13.5px; color:var(--blue); text-decoration:none; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; animation:r .8s linear infinite; vertical-align:-2px; margin-inline-end:6px; }
+  @keyframes r { to { transform:rotate(360deg); } }
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); width:min(440px, 92vw); padding:16px; }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  .vrow { padding:8px 6px; border-bottom:1px solid var(--line); cursor:pointer; } .vrow:hover { background:rgba(0,112,192,.08); }
+
+  /* ---- Arbeitsbereich (rechts): Tabs + Editor/Vorschau ---- */
+  .work { position:sticky; top:12px; height:calc(100vh - 90px); display:flex; flex-direction:column; min-width:0; }
+  .tabs { display:flex; align-items:center; gap:6px; padding-bottom:8px; font-size:13px; color:var(--mute); flex-wrap:wrap; }
+  .tabs button { padding:6px 14px; }
+  .tabs button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .tabs .sp { flex:1; }
+  .tabs .undo { padding:6px 10px; }
+  .pane { flex:1; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#e9edf3; padding:12px; min-height:0; }
+  .pane[hidden] { display:none; }
+  .pages { display:flex; flex-direction:column; gap:12px; }
+  .pages img { width:100%; height:auto; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.2); display:block; }
+  .empty { color:#667085; text-align:center; padding:60px 20px; }
+
+  /* ---- Die "Papier"-Ansicht (Layout wie im Angebot) ---- */
+  .paper { direction:ltr; text-align:left; background:#fff; color:#000; max-width:860px; margin:0 auto; padding:26px 30px 30px; box-shadow:0 1px 6px rgba(0,0,0,.25);
+           font-family:Carlito,Calibri,"Segoe UI",Arial,sans-serif; font-size:14px; line-height:1.35; }
+  .paper .tip { direction:rtl; text-align:right; font-family:system-ui,"Segoe UI",Tahoma,sans-serif; font-size:12.5px; color:#667085; background:#f4f6fa; border-radius:8px; padding:6px 10px; margin-bottom:14px; }
+  .ph { display:flex; align-items:flex-end; gap:16px; justify-content:space-between; }
+  .ph img { width:46%; max-width:330px; height:auto; display:block; }
+  .ph .logo-fb { font-size:34px; font-weight:800; color:#1f4e9a; }
+  .ph .info { font-style:italic; font-size:12.5px; line-height:1.4; flex:1; padding-left:6px; }
+  .ph .info .web { font-size:14px; }
+  .pk { background:#F2F2F2; margin-top:6px; padding:5px 8px; display:grid; grid-template-columns:1fr auto; gap:0 16px; font-family:Arial,"Liberation Sans",Helvetica,sans-serif; }
+  .pk .lines { font-size:14.5px; } .pk .lines .l { display:flex; align-items:baseline; }
+  .pk .lines b { font-size:13px; }
+  .pk .meta { font-size:13px; font-weight:700; align-self:end; }
+  .pk .meta div { display:flex; gap:6px; white-space:nowrap; }
+  .pk .meta .lab { min-width:88px; }
+  .pbt { background:#F9F9F9; margin-top:8px; padding:2px 6px; font-weight:700; font-size:12.5px; width:72%; min-height:20px; }
+  .blk { position:relative; margin-top:10px; padding-top:2px; border-radius:6px; }
+  .blk:hover { background:rgba(0,112,192,.035); }
+  .bt { font-weight:700; font-size:13px; margin:0 0 4px 4px; }
+  .bt.big { font-size:15px; }
+  .tb { position:absolute; top:-12px; right:2px; display:none; gap:3px; z-index:3; background:#fff; border:1px solid #b9c3d3; border-radius:7px; padding:2px 3px; box-shadow:0 1px 4px rgba(0,0,0,.18); direction:rtl; font-family:system-ui,"Segoe UI",Tahoma,sans-serif; }
+  .blk:hover > .tb, .blk:focus-within > .tb, .rowx:hover > .tb, .rowx:focus-within > .tb { display:flex; }
+  .tb button { padding:1px 7px; font-size:12px; border:0; background:transparent; color:#1b2430; border-radius:5px; }
+  .tb button:hover { background:#e6eef9; }
+  .tb button.del:hover { background:#fde2e2; color:#b00020; }
+  @media (hover:none) { .tb { display:flex; } }
+  table.t { width:100%; border-collapse:collapse; table-layout:fixed; }
+  table.t th, table.t td { border:1px solid #000; padding:2px 6px 3px; vertical-align:middle; }
+  table.t th { background:#B4C6E7; font-weight:700; text-align:center; }
+  table.t th:first-child, table.t td:first-child { width:44px; text-align:center; }
+  table.t td.c { text-align:left; vertical-align:top; position:relative; }
+  table.t td.n { vertical-align:middle; }
+  .rt { font-weight:700; font-size:13.5px; display:block; margin-bottom:1px; }
+  .rx { font-size:14px; display:block; }
+  ul.pts { margin:0; padding-left:18px; } ul.pts li { font-size:13px; }
+  .tb.r { top:-13px; right:0; }
+  .pr { background:#B4C6E7; padding:1px 8px; font-weight:700; font-size:20px; display:inline-block; margin-top:8px; }
+  .pr .a { font-size:15px; } .pr .a::before { content:"("; } .pr .a::after { content:"):"; }
+  .hn { font-size:18px; margin-top:8px; display:block; }
+  .mw { font-size:18px; margin-top:6px; display:block; min-height:24px; }
+  .cl { background:#F2F2F2; margin-top:16px; padding:6px 8px; font-size:14px; line-height:1.45; }
+  .sg { margin-top:10px; padding-bottom:4px; border-bottom:4px solid #0070C0; font-size:14px; line-height:1.4; }
+  .adder { display:flex; gap:8px; justify-content:center; margin-top:14px; direction:rtl; font-family:system-ui,"Segoe UI",Tahoma,sans-serif; }
+  .adder button { border:1px dashed #8ea3bf; color:#31506f; background:#f6f9fd; font-size:13px; padding:5px 14px; }
+  .adder button:hover { background:#e6eef9; }
+  .ed { outline:none; border-radius:3px; cursor:text; min-width:12px; display:inline-block; }
+  .ed:hover { background:rgba(0,112,192,.10); box-shadow:0 0 0 1px rgba(0,112,192,.35); }
+  .ed:focus { background:#fff9d9; box-shadow:0 0 0 2px #0070c0; }
+  .ed:empty::before { content:attr(data-ph); color:#9aa5b5; font-style:italic; font-weight:400; }
+  .hn.ed:empty::before, .mw.ed:empty::before { font-size:12px; font-style:italic; }
+  .ed.blockish { display:block; }
+  .ed b { font-weight:700; }
+  .ed mark { background:#ffee58; color:inherit; padding:0 1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>مولّد عروض الأسعار</h1>
+  <nav><a href="/" class="on">✎ كتابة عرض</a><a href="/offers.html">▤ العروض المحفوظة</a><a href="/settings.html">⚙ الإعدادات</a></nav>
+  <span id="firma" class="nr"></span>
+</header>
+
+<main>
+  <section>
+    <div id="restoreBox"></div>
+    <div class="card">
+      <h2>1) اكتب طلب العرض</h2>
+      <p class="hint">اكتب بحرية بالعربية أو الألمانية: بيانات العميل، الأعمال، السعر. إذا كان العرض بعدة جداول أو أسعار أو صفحات فاذكر ذلك، مثل: «عرض لشقتين، لكل شقة جدول وسعر منفصل».</p>
+      <textarea id="req" placeholder="مثال: عائلة Müller، 35037 Marburg، Am Grün 32. جدولان: (1) أعمال الفاسادة: تنظيف بالضغط، ترميم الشقوق، دهان، السعر 9.500 netto مع السقالة. (2) أعمال داخلية: دهان 3 غرف، السعر 4.200 netto. المدة 3 أسابيع."></textarea>
+      <div class="row" style="margin-top:8px"><button class="primary" id="btnDraft">أنشئ العرض</button></div>
+      <div id="draftMsg"></div>
+    </div>
+
+    <div id="afterDraft" hidden>
+      <div class="card">
+        <h2>2) عدّل بالأوامر (اختياري)</h2>
+        <p class="hint">مثال: «أضف جدولاً للكهرباء»، «غيّر السعر إلى 13.500». ولتعديل كلمة أو بند فقط: انقر عليه مباشرة في العرض.</p>
+        <div class="row"><input id="rev" placeholder="اكتب أمر التعديل…"><button id="btnRev">نفّذ</button></div>
+        <div id="revMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>3) الحفظ والتنزيل</h2>
+        <div class="cur" id="curInfo"></div>
+        <div id="phWarn"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" id="btnPdf">حفظ وتنزيل PDF</button>
+          <button id="btnDocx">حفظ وتنزيل Word</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnSaveOnly" class="small">حفظ فقط</button>
+          <button id="btnVers" class="small" hidden>إصدارات سابقة</button>
+          <button id="btnCancel" class="small danger" title="يُحرّر رقم العرض إن لم يكن محفوظاً رسمياً">إلغاء العرض</button>
+        </div>
+        <div id="saveMsg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>آخر العروض المحفوظة</h2>
+      <div id="hist" class="hist"></div>
+      <a class="more" href="/offers.html">عرض كل العروض والبحث فيها ←</a>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="tabs">
+      <button id="tabEdit" class="on">✎ تحرير مباشر</button>
+      <button id="tabPdf">معاينة PDF <span id="ppages"></span></button>
+      <button id="btnUndo" class="undo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
+      <button id="btnRedo" class="undo" title="إعادة (Ctrl+Y)" disabled>↷ إعادة</button>
+      <span class="sp"></span><span id="asState"></span><span id="pstate"></span>
+    </div>
+    <div class="pane" id="paneEdit"><div id="paper" class="paper"></div></div>
+    <div class="pane" id="panePdf" hidden><div id="pages" class="pages"></div></div>
+  </section>
+</main>
+
+<dialog id="dlgVers">
+  <h2 style="margin:0 0 6px;font-size:16px">الإصدارات السابقة لهذا العرض</h2>
+  <p class="hint">كل مرة تحفظ فيها تعديلاً على عرض محفوظ تُحفظ نسخته السابقة. اختر إصداراً لفتحه في المحرر (ثم احفظ إن أردت اعتماده).</p>
+  <div id="versList"></div>
+  <div class="row" style="margin-top:10px"><button id="versClose" class="small">إغلاق</button></div>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const STATUS_AR = { entwurf: 'مسودة', gesendet: 'مُرسل', angenommen: 'مقبول', abgelehnt: 'مرفوض', storniert: 'ملغى' };
+const LS_KEY = 'em_autosave';
+let offer = null, INFO = null, dirty = false, focusKey = null, VERS = [];
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(c));
+  return e;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const richHtml = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[[^\]]+\]/g, '<mark>$&</mark>');
+const clock = (t) => new Date(t).toLocaleTimeString('ar-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+const stamp = (t) => new Date(t).toLocaleString('ar-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' });
+
+function msg(el, kind, text, list) {
+  el.replaceChildren();
+  if (!text && !(list && list.length)) return;
+  el.append(h('div', { class: 'msg ' + kind }, text || '', list && list.length ? h('ul', {}, list.map((x) => h('li', {}, x))) : ''));
+}
+async function api(url, body, opts = {}) {
+  const method = opts.method || (body !== undefined ? 'POST' : 'GET');
+  const r = await fetch(url, { method, headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
+  if (!r.ok) { let m = 'حدث خطأ'; try { m = (await r.json()).fehler || m; } catch {} throw new Error(m); }
+  return opts.raw ? r : r.json();
+}
+function busy(btn, on, label) { btn.disabled = on; btn.dataset.l = btn.dataset.l || btn.textContent; btn.innerHTML = on ? '<span class="spin"></span>' + label : btn.dataset.l; }
+
+function parseAmount(s) {
+  s = String(s || '').trim().replace(/[€\s]/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = parseFloat(s); return Number.isFinite(n) ? n : null;
+}
+const fmtAmount = (n) => n == null ? '' : new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+
+function placeholders() {
+  const hits = new Set((JSON.stringify(offer).match(/\[[^\]\\"]+\]/g) || []));
+  if (offer.bloecke.some((b) => b.typ === 'preis' && b.betrag == null && !b.betrag_text)) hits.add('[Betrag]');
+  return [...hits];
+}
+function updateWarn() { const ph = offer ? placeholders() : []; msg($('#phWarn'), 'warn', ph.length ? 'يوجد حقول لم تُملأ بعد (مظلّلة بالأصفر في العرض):' : '', ph); }
+function updCur() {
+  const el = $('#curInfo'); el.replaceChildren();
+  if (offer) el.append('رقم العرض: ', h('b', { class: 'de' }, offer.nr || '—'), ' · الحالة: ', h('span', { class: 'badge ' + (offer.status || 'entwurf') }, STATUS_AR[offer.status || 'entwurf']));
+}
+
+// ---------- Verlauf (Rückgängig / Wiederholen) ----------
+const H = { stack: [], idx: -1, t: null };
+const snap = () => JSON.stringify(offer);
+function updUndo() { $('#btnUndo').disabled = !(H.idx > 0 || H.t); $('#btnRedo').disabled = !(H.idx < H.stack.length - 1); }
+function histReset() { clearTimeout(H.t); H.t = null; H.stack = offer ? [snap()] : []; H.idx = offer ? 0 : -1; updUndo(); }
+function histCommit() {
+  clearTimeout(H.t); H.t = null; if (!offer) return updUndo();
+  const s = snap(); if (s !== H.stack[H.idx]) { H.stack.length = H.idx + 1; H.stack.push(s); if (H.stack.length > 150) H.stack.shift(); H.idx = H.stack.length - 1; }
+  updUndo();
+}
+function histSoon() { clearTimeout(H.t); H.t = setTimeout(histCommit, 600); updUndo(); }
+function restoreHist() { offer = JSON.parse(H.stack[H.idx]); renderPaper(); updUndo(); afterEdit(); }
+function undo() { histCommit(); if (H.idx > 0) { H.idx--; restoreHist(); } }
+function redo() { histCommit(); if (H.idx < H.stack.length - 1) { H.idx++; restoreHist(); } }
+$('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || !offer) return;
+  const inPaper = e.target === document.body || (e.target.closest && e.target.closest('#paper')); if (!inPaper) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
+
+// ---------- Automatische Sicherung (Browser sofort, Server nach 2,5 s) ----------
+const AS = { t: null, s: null, pending: null };
+function autosaveSoon() { clearTimeout(AS.t); AS.t = setTimeout(autosaveNow, 700); }
+function autosaveNow() {
+  clearTimeout(AS.t); AS.t = null; if (!offer) return;
+  const d = { offer, req: $('#req').value, at: Date.now() };
+  try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch { /* privater Modus */ }
+  $('#asState').textContent = '✓ حُفظت مسودة تلقائياً ' + clock(d.at);
+  AS.pending = d; clearTimeout(AS.s);
+  AS.s = setTimeout(async () => { try { await api('/api/autosave', d); if (AS.pending === d) AS.pending = null; } catch { /* offline: bleibt im Browser */ } }, 2500);
+}
+function clearAutosave() {
+  clearTimeout(AS.t); clearTimeout(AS.s); AS.pending = null; $('#asState').textContent = '';
+  try { localStorage.removeItem(LS_KEY); } catch {}
+  api('/api/autosave', undefined, { method: 'DELETE' }).catch(() => {});
+}
+window.addEventListener('pagehide', () => {
+  if (AS.t) autosaveNow();
+  if (AS.pending) navigator.sendBeacon('/api/autosave', new Blob([JSON.stringify(AS.pending)], { type: 'application/json' }));
+});
+$('#req').addEventListener('input', () => { if (offer) autosaveSoon(); });
+
+async function getDraft() {
+  let loc = null, srv = null;
+  try { loc = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch {}
+  try { srv = (await api('/api/autosave')).draft; } catch {}
+  return [loc, srv].filter((d) => d && d.offer).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null;
+}
+async function discardDraft(d) {
+  if (d && d.offer && d.offer.nr) { try { await api('/api/release', { nr: d.offer.nr }); } catch { /* war schon gespeichert */ } }
+  clearAutosave(); info();
+}
+async function restoreCheck() {
+  const d = await getDraft(); if (!d) return;
+  const name = (d.offer.kunde && d.offer.kunde.zeilen && d.offer.kunde.zeilen[0]) || '';
+  $('#restoreBox').replaceChildren(h('div', { class: 'msg warn', style: 'margin:0 0 14px' },
+    h('b', {}, 'يوجد عمل غير محفوظ'), ' من ' + stamp(d.at), name ? ' — العميل: ' : '', name ? h('span', { class: 'de' }, name) : '', ' (الرقم ', h('span', { class: 'de' }, d.offer.nr || '—'), ')',
+    h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { class: 'primary small', onclick: () => { $('#restoreBox').replaceChildren(); $('#req').value = d.req || ''; setOffer({ offer: d.offer, fragen: [] }, $('#draftMsg'), { saveDraft: true }); } }, 'استعادة'),
+      h('button', { class: 'small', onclick: () => { $('#restoreBox').replaceChildren(); discardDraft(d); } }, 'تجاهل'))));
+}
+
+// ---------- PDF-Vorschau (Bilder vom Server) ----------
+let timer = null, seq = 0;
+function schedulePreview(delay = 2000) { clearTimeout(timer); timer = setTimeout(preview, delay); }
+async function preview() {
+  if (!offer) return; const my = ++seq; dirty = false; $('#pstate').innerHTML = '<span class="spin"></span>جارٍ تحديث معاينة PDF';
+  try {
+    const r = await api('/api/preview', { offer });
+    if (my !== seq) return;
+    $('#pages').replaceChildren(...r.images.map((b, i) => h('img', { src: 'data:image/jpeg;base64,' + b, alt: 'صفحة ' + (i + 1) })));
+    $('#pstate').textContent = ''; $('#ppages').textContent = '(' + r.pages + ' صفحة)';
+  } catch (e) { if (my === seq) $('#pstate').textContent = 'تعذّرت المعاينة: ' + e.message; }
+}
+function showTab(which) {
+  const edit = which === 'edit';
+  $('#tabEdit').classList.toggle('on', edit); $('#tabPdf').classList.toggle('on', !edit);
+  $('#paneEdit').hidden = !edit; $('#panePdf').hidden = edit;
+  if (!edit && dirty) { clearTimeout(timer); preview(); }
+}
+$('#tabEdit').onclick = () => showTab('edit'); $('#tabPdf').onclick = () => showTab('pdf');
+
+// ---------- Direktbearbeitung ----------
+const PLAIN = (() => { const d = document.createElement('div'); d.setAttribute('contenteditable', 'plaintext-only'); return d.contentEditable === 'plaintext-only'; })();
+let warnT = null;
+function afterEdit() { dirty = true; clearTimeout(warnT); warnT = setTimeout(updateWarn, 250); schedulePreview(); autosaveSoon(); }
+function onEdit() { afterEdit(); histSoon(); }
+function caretEnd(el) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+function ed(o) {
+  const el = h(o.tag || 'span', { class: 'ed ' + (o.cls || ''), contenteditable: PLAIN ? 'plaintext-only' : 'true', spellcheck: 'false', 'data-ph': o.ph || '', 'data-key': o.key || null });
+  const show = () => { el.innerHTML = o.view ? o.view() : richHtml(o.get()); };
+  show();
+  el.addEventListener('focus', () => { if (o.view || el.querySelector('b,mark')) { el.textContent = o.get(); caretEnd(el); } });
+  el.addEventListener('input', () => { const t = el.textContent.replace(/\s*\n\s*/g, ' '); if (!t) el.innerHTML = ''; o.set(t); onEdit(); });
+  el.addEventListener('blur', () => show());
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); if (o.enter) { histCommit(); o.enter(); } else el.blur(); }
+    else if (e.key === 'Backspace' && o.back && !el.textContent) { e.preventDefault(); histCommit(); o.back(); }
+  });
+  el.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s*\n\s*/g, ' ')); });
+  return el;
+}
+const tb = (cls, ...btns) => h('div', { class: 'tb ' + cls }, btns.map(([label, title, fn, danger]) => h('button', { type: 'button', title, class: danger ? 'del' : '', onmousedown: (e) => { e.preventDefault(); histCommit(); }, onclick: (e) => { e.stopPropagation(); fn(); } }, label)));
+function redraw(key) { focusKey = key || null; renderPaper(); histCommit(); onEdit(); }
+
+function moveBlock(i, d) { const j = i + d; if (j < 0 || j >= offer.bloecke.length) return; [offer.bloecke[i], offer.bloecke[j]] = [offer.bloecke[j], offer.bloecke[i]]; redraw(); }
+function removeBlock(i) { if (!confirm('حذف هذا القسم بالكامل؟ (يمكنك التراجع بـ Ctrl+Z)')) return; offer.bloecke.splice(i, 1); redraw(); }
+const blockBar = (i) => tb('', ['↑', 'نقل للأعلى', () => moveBlock(i, -1)], ['↓', 'نقل للأسفل', () => moveBlock(i, 1)], ['✕ حذف القسم', 'حذف القسم', () => removeBlock(i), true]);
+
+function renderPaper() {
+  const p = $('#paper'); p.replaceChildren();
+  if (!offer) { p.append(h('div', { class: 'empty' }, 'لا يوجد عرض بعد — اكتب الطلب ثم اضغط «أنشئ العرض».')); return; }
+  const F = (INFO && INFO.firmaDaten) || {};
+  p.append(h('div', { class: 'tip' }, 'انقر على أي كلمة أو بند لتعديله مباشرة. مرّر المؤشر فوق قسم أو بند لتظهر أزرار النقل والإضافة والحذف. Enter يضيف نقطة/فقرة جديدة، وBackspace على سطر فارغ يحذفه. وCtrl+Z يتراجع عن آخر تعديل.'));
+
+  p.append(h('div', { class: 'ph' },
+    h('img', { src: '/assets/logo.png', alt: 'EM Bau-Service', onerror: (e) => e.target.replaceWith(h('div', { class: 'logo-fb' }, 'EM BAU-SERVICE')) }),
+    h('div', { class: 'info' }, [F.adresse, 'Email: ' + F.email, 'Telefon: ' + F.telefon, 'Ansprechpartner: ' + F.ansprechpartner, 'Steuernummer: ' + F.steuernummer].map((t) => h('div', {}, t)), h('div', { class: 'web' }, F.web))));
+
+  const lines = offer.kunde.zeilen; if (!lines.length) lines.push('');
+  const phs = ['اسم العميل', 'الرمز البريدي والمدينة', 'الشارع ورقم المنزل', 'سطر إضافي', 'سطر إضافي', 'سطر إضافي'];
+  const kl = h('div', { class: 'lines' }, h('div', { class: 'l' }, h('b', {}, 'Kunde:')),
+    lines.map((t, i) => h('div', { class: 'l' }, ed({ get: () => lines[i], set: (v) => lines[i] = v, ph: phs[i], key: 'k' + i, cls: 'blockish',
+      enter: () => { if (lines.length < 6) { lines.splice(i + 1, 0, ''); redraw('k' + (i + 1)); } },
+      back: () => { if (lines.length > 1) { lines.splice(i, 1); redraw('k' + Math.max(0, i - 1)); } } }))),
+    lines.length < 6 ? h('div', { class: 'l' }, h('button', { type: 'button', class: 'small', style: 'font-size:11px;padding:0 8px;margin-top:2px', onmousedown: histCommit, onclick: () => { lines.push(''); redraw('k' + (lines.length - 1)); } }, '+ سطر')) : '');
+  const meta = h('div', { class: 'meta' },
+    h('div', {}, h('span', { class: 'lab' }, 'Angebot  Nr.'), ':', ed({ get: () => offer.nr, set: (v) => { offer.nr = v; updCur(); }, ph: 'Nr.', key: 'nr' })),
+    h('div', {}, h('span', { class: 'lab' }, 'Datum'), ':', ed({ get: () => offer.datum, set: (v) => offer.datum = v, ph: 'TT/MM/JJJJ', key: 'datum' })));
+  p.append(h('div', { class: 'pk' }, kl, meta));
+  p.append(h('div', {}, ed({ cls: 'pbt blockish', get: () => offer.betreff, set: (v) => offer.betreff = v, ph: 'Betreff (z. B. Angebot – Umbau- und Renovierungsarbeiten)', key: 'betreff' })));
+
+  offer.bloecke.forEach((b, i) => p.append(renderBlock(b, i)));
+
+  const add = (fn, key) => () => { fn(); redraw(key()); };
+  p.append(h('div', { class: 'adder' }, 'إضافة:',
+    h('button', { type: 'button', onmousedown: histCommit, onclick: add(() => offer.bloecke.push({ typ: 'tabelle', titel: 'Leistungsbeschreibung:', nummer_start: 1, zeilen: [{ titel: '', text: '', punkte: [] }] }), () => 'b' + (offer.bloecke.length - 1) + 'r0x') }, '+ جدول'),
+    h('button', { type: 'button', onmousedown: histCommit, onclick: add(() => offer.bloecke.push({ typ: 'text', titel: '', absaetze: [''] }), () => 'b' + (offer.bloecke.length - 1) + 'ti') }, '+ فقرة نصية'),
+    h('button', { type: 'button', onmousedown: histCommit, onclick: add(() => offer.bloecke.push({ typ: 'preis', bezeichnung: 'Preis', art: F.preisArt ?? 'netto', betrag: null, betrag_text: '', hinweis: '', mwst: F.mwstHinweis || 'Zzgl. gesetzlicher MwSt.' }), () => 'b' + (offer.bloecke.length - 1) + 'amt') }, '+ سعر')));
+
+  p.append(h('div', {}, ed({ cls: 'cl blockish', get: () => offer.schlusstext || F.schlusstext || '', set: (v) => offer.schlusstext = v, ph: 'Schlusstext', key: 'schluss' })));
+  p.append(h('div', { class: 'sg' }, h('div', { style: 'margin-top:6px' }, F.grussformel), h('div', {}, F.funktion), h('div', {}, F.unterzeichner)));
+
+  if (focusKey) { const el = p.querySelector(`[data-key="${focusKey}"]`); if (el) { el.focus(); caretEnd(el); } focusKey = null; }
+}
+
+function renderBlock(b, i) {
+  const wrap = h('div', { class: 'blk' }, blockBar(i));
+  const K = 'b' + i;
+  if (b.typ === 'tabelle') {
+    wrap.append(h('div', { class: 'bt' }, ed({ get: () => b.titel, set: (v) => b.titel = v, ph: 'عنوان الجدول (z. B. Leistungsbeschreibung:)', key: K + 'title' })));
+    const rows = b.zeilen;
+    const start = Number.isInteger(b.nummer_start) ? b.nummer_start : 1;
+    const tbody = h('tbody', {}, rows.map((z, zi) => {
+      const rk = K + 'r' + zi;
+      const hasTitle = !!z.titel || z.punkte.length > 0;
+      const showText = !!z.text || (!z.titel && !z.punkte.length);
+      const cell = h('td', { class: 'c rowx' },
+        tb('r', ['+ نقطة', 'إضافة نقطة', () => { z.punkte.push(''); redraw(rk + 'p' + (z.punkte.length - 1)); }],
+               ['+ بند', 'إضافة بند بعد هذا', () => { rows.splice(zi + 1, 0, { titel: '', text: '', punkte: [] }); redraw(K + 'r' + (zi + 1) + 'x'); }],
+               ['↑', 'للأعلى', () => { if (zi) { [rows[zi - 1], rows[zi]] = [rows[zi], rows[zi - 1]]; redraw(); } }],
+               ['↓', 'للأسفل', () => { if (zi < rows.length - 1) { [rows[zi + 1], rows[zi]] = [rows[zi], rows[zi + 1]]; redraw(); } }],
+               ['✕', 'حذف البند', () => { rows.splice(zi, 1); if (!rows.length) offer.bloecke.splice(i, 1); redraw(); }, true]),
+        hasTitle ? ed({ tag: 'span', cls: 'rt blockish', get: () => z.titel, set: (v) => z.titel = v, ph: 'عنوان البند', key: rk + 't' }) : null,
+        showText ? ed({ tag: 'span', cls: 'rx blockish', get: () => z.text, set: (v) => z.text = v, ph: 'اكتب نص البند', key: rk + 'x' }) : null,
+        z.punkte.length ? h('ul', { class: 'pts' }, z.punkte.map((t, pi) => h('li', {}, ed({ cls: 'blockish', get: () => z.punkte[pi], set: (v) => z.punkte[pi] = v, ph: 'نقطة', key: rk + 'p' + pi,
+          enter: () => { z.punkte.splice(pi + 1, 0, ''); redraw(rk + 'p' + (pi + 1)); },
+          back: () => { z.punkte.splice(pi, 1); redraw(pi ? rk + 'p' + (pi - 1) : (z.titel ? rk + 't' : rk + 'x')); } })))) : null);
+      return h('tr', {}, h('td', { class: 'n' }, String(start + zi)), cell);
+    }));
+    wrap.append(h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', {}, 'NR.'), h('th', {}, 'Bezeichnung'))), tbody));
+  } else if (b.typ === 'text') {
+    if (!b.absaetze.length) b.absaetze.push('');
+    wrap.append(h('div', { class: 'bt big' }, ed({ get: () => b.titel, set: (v) => b.titel = v, ph: 'عنوان (اختياري، z. B. Voraussichtliche Arbeitsdauer)', key: K + 'ti' })));
+    b.absaetze.forEach((t, pi) => wrap.append(h('div', { style: 'margin-top:3px' }, ed({ cls: 'blockish', get: () => b.absaetze[pi], set: (v) => b.absaetze[pi] = v, ph: 'فقرة', key: K + 't' + pi,
+      enter: () => { b.absaetze.splice(pi + 1, 0, ''); redraw(K + 't' + (pi + 1)); },
+      back: () => { if (b.absaetze.length > 1) { b.absaetze.splice(pi, 1); redraw(K + 't' + Math.max(0, pi - 1)); } } }))));
+  } else if (b.typ === 'preis') {
+    wrap.append(h('div', {}, ed({ cls: 'hn', tag: 'span', get: () => b.hinweis, set: (v) => b.hinweis = v, ph: 'سطر فوق السعر (اختياري، z. B. Inklusive Material)', key: K + 'hint' })));
+    wrap.append(h('div', {}, h('span', { class: 'pr' },
+      ed({ get: () => b.bezeichnung, set: (v) => b.bezeichnung = v, ph: 'Preis', key: K + 'bez' }), ' ',
+      ed({ cls: 'a', get: () => b.art, set: (v) => b.art = v, ph: 'netto', key: K + 'art' }), ' ',
+      ed({ get: () => b.betrag_text || fmtAmount(b.betrag), set: (v) => { const n = parseAmount(v); if (n != null) { b.betrag = n; b.betrag_text = ''; } else { b.betrag = null; b.betrag_text = v; } },
+        view: () => b.betrag_text ? esc(b.betrag_text) : b.betrag != null ? esc(fmtAmount(b.betrag)) + ' €' : '<mark>[Betrag]</mark>', ph: '[Betrag]', key: K + 'amt' }))));
+    wrap.append(h('div', {}, ed({ cls: 'mw', tag: 'span', get: () => b.mwst, set: (v) => b.mwst = v, ph: '(بدون سطر ضريبة — انقر لإضافته)', key: K + 'mwst' })));
+  }
+  return wrap;
+}
+
+// ---------- Angebot setzen ----------
+async function refreshVers() {
+  $('#btnVers').hidden = true; VERS = [];
+  if (!offer || !offer.nr) return;
+  try { VERS = await api('/api/offers/' + encodeURIComponent(offer.nr) + '/versions'); $('#btnVers').hidden = !VERS.length; } catch { /* egal */ }
+}
+function setOffer(res, where, { saveDraft = true } = {}) {
+  offer = res.offer; $('#afterDraft').hidden = false; histReset(); updCur();
+  if (INFO) renderPaper(); else info().then(renderPaper);
+  msg(where, res.fragen && res.fragen.length ? 'warn' : '', res.fragen && res.fragen.length ? 'ملاحظات من الذكاء الاصطناعي تحتاج انتباهك:' : '', res.fragen);
+  updateWarn(); showTab('edit'); dirty = true; schedulePreview(300); refreshVers();
+  if (saveDraft) autosaveSoon();
+}
+
+// ---------- Aktionen ----------
+$('#btnDraft').onclick = async () => {
+  const b = $('#btnDraft'); msg($('#draftMsg'), '', ''); busy(b, true, 'جارٍ إنشاء العرض…');
+  try { setOffer(await api('/api/draft', { text: $('#req').value, replaceNr: offer ? offer.nr : undefined }), $('#draftMsg')); info(); }
+  catch (e) { msg($('#draftMsg'), 'err', e.message); } finally { busy(b, false); }
+};
+$('#btnRev').onclick = async () => {
+  const b = $('#btnRev'); msg($('#revMsg'), '', ''); busy(b, true, 'جارٍ التنفيذ…');
+  try { const r = await api('/api/revise', { offer, anweisung: $('#rev').value }); $('#rev').value = ''; setOffer(r, $('#revMsg')); }
+  catch (e) { msg($('#revMsg'), 'err', e.message); } finally { busy(b, false); }
+};
+$('#rev').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnRev').click(); });
+
+async function saveAndDownload(fmt, btn) {
+  const ph = placeholders();
+  if (ph.length && !confirm('ما زالت هناك حقول فارغة: ' + ph.join('، ') + '\nهل تريد المتابعة؟')) return;
+  busy(btn, true, 'جارٍ الحفظ…'); msg($('#saveMsg'), '', '');
+  try {
+    histCommit();
+    const s = await api('/api/save', { offer });
+    offer.id = s.id; offer.status = s.status; updCur(); clearAutosave();
+    if (fmt) {
+      const r = await api('/api/render?format=' + fmt + '&download=1', { offer }, { raw: true });
+      const a = h('a', { href: URL.createObjectURL(await r.blob()), download: `Angebot_${s.nr}.${fmt}` }); document.body.append(a); a.click(); a.remove();
+    }
+    msg($('#saveMsg'), 'ok', 'تم حفظ العرض رقم ' + s.nr + (fmt ? ' وتنزيله.' : '.')); loadHist(); info(); refreshVers();
+  } catch (e) { msg($('#saveMsg'), 'err', e.message); } finally { busy(btn, false); }
+}
+$('#btnPdf').onclick = () => saveAndDownload('pdf', $('#btnPdf'));
+$('#btnDocx').onclick = () => saveAndDownload('docx', $('#btnDocx'));
+$('#btnSaveOnly').onclick = () => saveAndDownload(null, $('#btnSaveOnly'));
+
+$('#btnCancel').onclick = async () => {
+  if (!offer) return;
+  if (!confirm('إلغاء هذا العرض؟\nسيُحذف العمل غير المحفوظ ويُحرَّر رقمه ليُستخدم من جديد.')) return;
+  try { await api('/api/release', { nr: offer.nr }); }
+  catch (e) { msg($('#saveMsg'), 'err', e.message); return; }              // z. B. bereits offiziell gespeichert
+  offer = null; histReset(); renderPaper(); $('#afterDraft').hidden = true; $('#pages').replaceChildren(); $('#ppages').textContent = '';
+  msg($('#draftMsg'), 'ok', 'أُلغي العرض وحُرّر رقمه.'); clearAutosave(); info();
+};
+
+$('#btnVers').onclick = () => {
+  $('#versList').replaceChildren(...VERS.map((v) => h('div', { class: 'vrow', onclick: async () => {
+    try { const r = await api(`/api/offers/${encodeURIComponent(offer.nr)}/versions/${v.ts}`); $('#dlgVers').close(); setOffer(r, $('#draftMsg')); }
+    catch (e) { msg($('#saveMsg'), 'err', e.message); } } }, stamp(v.gespeichert), ' · ', STATUS_AR[v.status] || v.status)));
+  $('#dlgVers').showModal();
+};
+$('#versClose').onclick = () => $('#dlgVers').close();
+
+async function loadHist() {
+  const r = await api('/api/offers?limit=6'); const el = $('#hist'); el.replaceChildren();
+  if (!r.items.length) { el.append(h('div', {}, 'لا توجد عروض محفوظة بعد')); return; }
+  r.items.forEach((o) => el.append(h('div', { onclick: () => { location.href = '/?open=' + encodeURIComponent(o.nr); } },
+    h('b', { class: 'de' }, o.nr), h('span', { class: 'k' }, o.kunde), h('span', { class: 'badge ' + o.status }, STATUS_AR[o.status]))));
+}
+async function info() { INFO = await api('/api/info'); $('#firma').textContent = `${INFO.firma} · الرقم التالي: ${INFO.naechsteNr}` + (INFO.key ? '' : ' · ⚠ مفتاح Groq غير مضبوط'); }
+
+async function boot() {
+  await info(); loadHist();
+  const params = new URLSearchParams(location.search); const open = params.get('open'), copy = params.get('copy');
+  if (!open && !copy) { renderPaper(); return restoreCheck(); }
+  history.replaceState(null, '', location.pathname);
+  const d = await getDraft();
+  if (d) {
+    if (!confirm('لديك عمل غير محفوظ (مسودة) وسيتم استبداله. هل تريد المتابعة؟')) { renderPaper(); return restoreCheck(); }
+    await discardDraft(d);
+  }
+  try {
+    const r = await api('/api/offers/' + encodeURIComponent(open || copy));
+    if (copy) {
+      const n = await api('/api/reserve', {});
+      Object.assign(r.offer, { nr: n.nr, datum: n.datum, id: '', status: 'entwurf' });
+      r.fragen = ['هذا نسخ من العرض ' + copy + ' برقم جديد ' + n.nr + '. راجع البيانات (العميل والسعر والتاريخ) قبل الحفظ.'];
+      setOffer(r, $('#draftMsg'), { saveDraft: true });
+    } else setOffer(r, $('#draftMsg'), { saveDraft: false });
+    info();
+  } catch (e) { renderPaper(); msg($('#draftMsg'), 'err', e.message); }
+}
+boot();
+</script>
+</body>
+</html>

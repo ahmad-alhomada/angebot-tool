@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العروض المحفوظة</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  .filters { display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; }
+  @media (max-width: 700px) { .filters { grid-template-columns: 1fr; } }
+  .tablewrap { overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:start; vertical-align:middle; white-space:nowrap; }
+  th { color:var(--mute); font-weight:600; font-size:12.5px; position:sticky; top:0; background:var(--card); }
+  td.k { white-space:normal; min-width:180px; }
+  td.k small { display:block; color:var(--mute); }
+  tbody tr:hover { background:rgba(0,112,192,.06); }
+  td a { color:var(--blue); text-decoration:none; margin-inline-end:10px; } td a:hover { text-decoration:underline; }
+  td select { width:auto; padding:3px 8px; font-size:13px; }
+  .sum { color:var(--mute); font-size:13px; margin:0 0 8px; }
+  .stat { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .empty { text-align:center; padding:40px; color:var(--mute); }
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="card">
+    <div class="filters">
+      <div><label for="q">بحث (اسم العميل، رقم العرض، المدينة، أي نص داخل العرض)</label><input id="q" class="de" placeholder="مثال: Stelz  أو  Marburg  أو  Fassade" autofocus></div>
+      <div><label for="year">السنة</label><select id="year"><option value="">كل السنوات</option></select></div>
+      <div><label for="status">الحالة</label><select id="status"><option value="">كل الحالات</option></select></div>
+    </div>
+    <div id="stat" class="stat"></div>
+  </div>
+  <div class="card">
+    <p class="sum" id="sum"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th>المبلغ (netto)</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="err"></div>
+  </div>
+</div>
+<script src="/common.js"></script>
+<script>
+$('#nav').replaceWith(navbar('offers'));
+const ST = Object.keys(STATUS_AR);
+ST.forEach((s) => $('#status').append(h('option', { value: s }, STATUS_AR[s])));
+const params = new URLSearchParams(location.search);
+$('#q').value = params.get('q') || '';
+let timer = null, seq = 0, firstLoad = true;
+
+async function load() {
+  const my = ++seq;
+  const qs = new URLSearchParams({ q: $('#q').value, year: $('#year').value, status: $('#status').value });
+  try {
+    const r = await api('/api/offers?' + qs);
+    if (my !== seq) return;
+    if (firstLoad || r.years.join() !== [...$('#year').options].slice(1).map((o) => o.value).join()) {   // Jahresliste aktualisieren
+      const cur = $('#year').value; $('#year').replaceChildren(h('option', { value: '' }, 'كل السنوات'), ...r.years.map((y) => h('option', { value: y }, y))); $('#year').value = cur;
+    }
+    firstLoad = false;
+    render(r);
+  } catch (e) { msg($('#err'), 'err', e.message); }
+}
+
+function render(r) {
+  const filtered = $('#q').value || $('#year').value || $('#status').value;
+  const sum = r.items.reduce((a, x) => a + (x.preis || 0), 0);
+  $('#sum').textContent = `${r.total} عرض` + (r.items.length ? ` · مجموع المبالغ: ${fmtAmount(sum)} €` : '');
+  $('#rows').replaceChildren(...(r.items.length ? r.items.map(row) : [h('tr', {}, h('td', { colspan: 6, class: 'empty' }, filtered ? 'لا توجد نتائج مطابقة.' : 'لا توجد عروض محفوظة بعد.'))]));
+}
+
+function row(o) {
+  const sel = h('select', { 'aria-label': 'الحالة', onchange: async () => {
+    try { await api(`/api/offers/${encodeURIComponent(o.nr)}/status`, { status: sel.value }); o.status = sel.value; badge.className = 'badge ' + o.status; badge.textContent = STATUS_AR[o.status]; msg($('#err'), '', ''); }
+    catch (e) { sel.value = o.status; msg($('#err'), 'err', e.message); } } },
+    ST.map((s) => h('option', { value: s, selected: s === o.status }, STATUS_AR[s])));
+  const badge = h('span', { class: 'badge ' + o.status }, STATUS_AR[o.status]);
+  const enc = encodeURIComponent(o.nr);
+  return h('tr', {},
+    h('td', { class: 'de' }, h('b', {}, o.nr)),
+    h('td', { class: 'de' }, o.datum || ''),
+    h('td', { class: 'k de' }, o.kunde, h('small', {}, [o.ort, o.betreff].filter(Boolean).join(' · '))),
+    h('td', { class: 'de' }, o.preis != null ? fmtAmount(o.preis) + ' €' : '—'),
+    h('td', {}, badge, ' ', sel),
+    h('td', {}, h('a', { href: `/?open=${enc}` }, 'فتح وتعديل'), h('a', { href: `/?copy=${enc}`, title: 'ينشئ عرضاً جديداً برقم جديد بنفس المحتوى' }, 'نسخ'),
+      h('a', { href: `/api/offers/${enc}/download?format=pdf` }, 'PDF'), h('a', { href: `/api/offers/${enc}/download?format=docx` }, 'Word')));
+}
+
+const again = () => { clearTimeout(timer); timer = setTimeout(load, 200); };
+$('#q').addEventListener('input', again); $('#year').onchange = load; $('#status').onchange = load;
+api('/api/info').then((i) => { $('#firma').textContent = i.firma; });
+load();
+</script>
+</body>
+</html>

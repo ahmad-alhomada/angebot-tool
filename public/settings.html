@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإعدادات</title>
+<link rel="stylesheet" href="/common.css">
+<style>
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  @media (max-width: 760px) { .grid { grid-template-columns:1fr; } }
+  .full { grid-column:1 / -1; }
+  .radio { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-top:8px; cursor:pointer; }
+  .radio input { width:auto; margin-top:5px; }
+  .radio b { display:block; font-weight:600; }
+  .radio small { color:var(--mute); }
+  .radio > span { flex:1; min-width:0; }
+  .radio bdi { unicode-bidi:isolate; }
+  .radio.on { border-color:var(--blue); background:rgba(0,112,192,.07); }
+  .prev { direction:ltr; text-align:left; background:rgba(120,130,150,.12); border-radius:8px; padding:8px 12px; margin-top:8px; font-size:15px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .chips button { direction:ltr; font-size:12.5px; padding:2px 10px; }
+  .check { display:flex; gap:8px; align-items:center; margin-top:10px; } .check input { width:auto; }
+  .bar { position:sticky; bottom:0; background:var(--bg); padding:10px 0; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bar .msgbox { flex:1; }
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <p class="hint">تُحفظ التغييرات في مجلد <span class="de">data/settings.json</span> وتنطبق على العروض الجديدة والمعاينات فوراً، دون تعديل أي ملف يدوياً. القيم الافتراضية تبقى في <span class="de">config/firma.json</span>.</p>
+
+  <div class="card">
+    <h2>بيانات الشركة (تظهر في ترويسة كل عرض)</h2>
+    <div class="grid de" style="direction:ltr">
+      <div><label>Firmenname</label><input data-k="name"></div>
+      <div><label>Ansprechpartner</label><input data-k="ansprechpartner"></div>
+      <div class="full"><label>Adresse</label><input data-k="adresse"></div>
+      <div><label>E-Mail</label><input data-k="email" type="email"></div>
+      <div><label>Telefon</label><input data-k="telefon"></div>
+      <div><label>Steuernummer</label><input data-k="steuernummer"></div>
+      <div><label>Webseite</label><input data-k="web"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ضريبة القيمة المضافة (MwSt) تحت السعر</h2>
+    <label class="radio" data-mode="gesetzlich"><input type="radio" name="mode" value="gesetzlich"><span><b><bdi>Zzgl. gesetzlicher MwSt.</bdi></b><small>الصيغة الحالية: «زائد ضريبة القيمة المضافة القانونية» بدون نسبة. السعر يُكتب netto.</small></span></label>
+    <label class="radio" data-mode="satz"><input type="radio" name="mode" value="satz"><span><b><bdi>Zzgl. 19 % MwSt.</bdi></b><small>تُكتب النسبة صراحةً (مثلاً 19 %). السعر يُكتب netto.</small>
+      <span class="row" style="margin-top:6px"><span><label style="margin:0">النسبة %</label><input id="satz" type="number" min="0" max="30" step="0.5" style="max-width:120px" class="de"></span></span></span></label>
+    <label class="radio" data-mode="klein"><input type="radio" name="mode" value="klein"><span><b><bdi>Kleinunternehmer (§ 19 UStG)</bdi></b><small>بدون ضريبة؛ يُكتب السعر «Preis:» بدون كلمة netto ويظهر النص أدناه تحته.</small>
+      <input id="kleinText" class="de" style="margin-top:6px;width:100%"></span></label>
+    <div class="prev" id="mwstPrev"></div>
+    <p class="hint">ملاحظة: النموذج اللغوي يلتزم بهذا النص عند إنشاء العروض الجديدة. العروض المحفوظة سابقاً لا تتغير حتى تفتحها وتحفظها من جديد.</p>
+  </div>
+
+  <div class="card">
+    <h2>النص الختامي والتوقيع</h2>
+    <label>النص الختامي (الشريط الرمادي أسفل العرض)</label>
+    <textarea data-k="schlusstext" class="de" rows="3" style="min-height:70px"></textarea>
+    <div class="grid de" style="direction:ltr">
+      <div><label>Grußformel</label><input data-k="grussformel"></div>
+      <div><label>Funktion</label><input data-k="funktion"></div>
+      <div><label>Unterzeichner</label><input data-k="unterzeichner"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ترقيم العروض</h2>
+    <p class="hint">استخدم <b class="de">{N}</b> للرقم المتسلسل، و<b class="de">{YYYY}</b> للسنة (2026) أو <b class="de">{YY}</b> (26). مسموح أحرف وأرقام و . _ - فقط.</p>
+    <div class="row">
+      <div><label>الصيغة</label><input id="fmt" class="de" data-k="nummerFormat"></div>
+      <div><label>عدد خانات الرقم (للأصفار البادئة)</label><select id="stellen" data-k="nummerStellen"><option value="0">بدون (29)</option><option value="2">2 (29)</option><option value="3">3 (029)</option><option value="4">4 (0029)</option><option value="5">5 (00029)</option></select></div>
+    </div>
+    <div class="chips" id="presets"></div>
+    <label class="check"><input type="checkbox" id="reset" data-k="nummerJahresreset"> يبدأ العدّاد من 1 كل سنة جديدة (إذا كانت السنة ضمن الصيغة)</label>
+    <div class="prev" id="nrPrev"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="row">
+      <div><label>تعيين الرقم التالي يدوياً (لا يمكن أن يكون أقل من أعلى رقم مستخدم أو محجوز)</label><input id="nextN" type="number" min="1" class="de"></div>
+      <button id="btnNext" class="fix">تعيين</button>
+    </div>
+    <div id="nextMsg"></div>
+    <div class="row" style="margin-top:10px"><div><label>تنتهي صلاحية الحجز غير المحفوظ بعد (ساعات)</label><input data-k="reservierungStunden" type="number" min="1" max="720" class="de"></div><div><label>المنطقة الزمنية</label><input data-k="zeitzone" class="de"></div></div>
+    <p class="hint">الرقم يُحجز عند إنشاء العرض ويصبح نهائياً عند «حفظ». إلغاء العرض قبل حفظه يُرجع الرقم. الرقم المحفوظ رسمياً لا يُعاد استخدامه أبداً؛ يُلغى العرض عن طريق حالته «ملغى».</p>
+  </div>
+
+  <div class="bar"><button class="primary" id="btnSave">حفظ الإعدادات</button><div class="msgbox" id="saveMsg"></div></div>
+</div>
+<script src="/common.js"></script>
+<script>
+$('#nav').replaceWith(navbar('settings'));
+let S = null;
+const fields = [...document.querySelectorAll('[data-k]')];
+const PRESETS = ['{N}-{YYYY}', '{YYYY}-{N}', 'ANG-{YYYY}-{N}', 'AN{YY}-{N}'];
+const fmtNr = (n, year, f, st) => f.replace(/\{N\}/g, String(n).padStart(st, '0')).replace(/\{YYYY\}/g, year).replace(/\{YY\}/g, String(year).slice(-2));
+
+function mode() { return document.querySelector('input[name=mode]:checked').value; }
+function mwstText() {
+  const m = mode();
+  return m === 'klein' ? $('#kleinText').value : m === 'satz' ? `Zzgl. ${String($('#satz').value).replace('.', ',')} % MwSt.` : 'Zzgl. gesetzlicher MwSt.';
+}
+function refresh() {
+  document.querySelectorAll('.radio').forEach((r) => r.classList.toggle('on', r.dataset.mode === mode()));
+  $('#mwstPrev').textContent = (mode() === 'klein' ? 'Preis: 12.000,00 €' : 'Preis (netto): 12.000,00 €') + '\n' + mwstText();
+  $('#mwstPrev').style.whiteSpace = 'pre-line';
+  const f = $('#fmt').value, st = Number($('#stellen').value), y = new Date().getFullYear();
+  $('#nrPrev').textContent = 'مثال: ' + fmtNr(29, y, f, st) + '   ←   ' + fmtNr(30, y, f, st);
+}
+
+function fill(s) {
+  S = s;
+  fields.forEach((el) => { const v = s[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  document.querySelector(`input[name=mode][value=${s.mwstModus}]`).checked = true;
+  $('#satz').value = s.mwstSatz; $('#kleinText').value = s.kleinText; refresh();
+}
+function collect() {
+  const o = {};
+  fields.forEach((el) => { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+  o.mwstModus = mode(); o.mwstSatz = $('#satz').value; o.kleinText = $('#kleinText').value;
+  return o;
+}
+
+PRESETS.forEach((p) => $('#presets').append(h('button', { type: 'button', onclick: () => { $('#fmt').value = p; refresh(); } }, p)));
+document.querySelectorAll('input, select, textarea').forEach((el) => el.addEventListener('input', refresh));
+document.querySelectorAll('input[name=mode]').forEach((el) => el.addEventListener('change', refresh));
+
+$('#btnSave').onclick = async () => {
+  const b = $('#btnSave'); busy(b, true, 'جارٍ الحفظ…'); msg($('#saveMsg'), '', '');
+  try { const r = await api('/api/settings', collect(), { method: 'PUT' }); fill(r.settings); $('#nextN').placeholder = r.naechsteNr; msg($('#saveMsg'), 'ok', '✓ تم حفظ الإعدادات. الرقم التالي: ' + r.naechsteNr); }
+  catch (e) { msg($('#saveMsg'), 'err', e.message); } finally { busy(b, false); }
+};
+$('#btnNext').onclick = async () => {
+  msg($('#nextMsg'), '', '');
+  try { const r = await api('/api/settings/next-number', { n: Number($('#nextN').value) }); msg($('#nextMsg'), 'ok', '✓ الرقم التالي الآن: ' + r.naechsteNr); $('#nextN').value = ''; }
+  catch (e) { msg($('#nextMsg'), 'err', e.message); }
+};
+
+api('/api/settings').then((r) => { fill(r.settings); $('#nextN').placeholder = r.naechsteNr; $('#firma').textContent = r.settings.name; });
+</script>
+</body>
+</html>

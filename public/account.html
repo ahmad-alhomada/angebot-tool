@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>حسابي</title>
+<link rel="stylesheet" href="/common.css"><script src="/nav-auth.js"></script></head>
+<body><div id="nav"></div><div class="wrap"><div class="card" style="max-width:480px"><h2>تغيير كلمة المرور</h2>
+<p class="hint" id="who"></p>
+<label>كلمة المرور الحالية</label><input id="o" type="password" class="de" autocomplete="current-password">
+<label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="n" type="password" class="de" autocomplete="new-password">
+<p><button class="primary" id="go">تغيير</button></p><div id="m"></div></div></div>
+<script src="/common.js"></script><script>
+$('#nav').replaceWith(navbar('account'));
+ME.then((m)=>{$('#who').textContent=`${m.user.name} — ${m.user.username}`;});
+$('#go').onclick=async()=>{try{await api('/api/me/password',{old:$('#o').value,new:$('#n').value});msg($('#m'),'ok','✓ تم تغيير كلمة المرور.');$('#o').value=$('#n').value='';}catch(e){msg($('#m'),'err',e.message);}};
+api('/api/info').then((i)=>{$('#firma').textContent=i.firma;});
+</script></body></html>

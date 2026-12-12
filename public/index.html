@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مولّد عروض الأسعار</title>
 <style>
   :root { --bg:#f4f6fa; --card:#fff; --ink:#1b2430; --mute:#667085; --line:#d9dee7; --blue:#0070c0; --blue-d:#0a5a9c; --warn:#fff4cc; --warn-l:#e6c45a; --err:#fdecec; --ok:#e7f6ec; --ok-l:#8fcea3; }
@@ -15,44 +15,15 @@
   header nav a { padding:6px 14px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:14px; }
   header nav a:hover { background:rgba(0,112,192,.10); } header nav a.on { background:var(--blue); color:#fff; }
   header .nr { margin-inline-start:auto; color:var(--mute); font-size:13px; }
-  main { display:grid; grid-template-columns: minmax(320px, 440px) 1fr; gap:16px; padding:16px; align-items:start; }
-  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } .work { position:static !important; height:auto !important; min-height:80vh; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
-  .card h2 { font-size:15px; margin:0 0 8px; }
-  .hint { color:var(--mute); font-size:13px; margin:4px 0 8px; }
-  textarea, input { width:100%; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
-  textarea { resize:vertical; min-height:96px; }
-  textarea:focus, input:focus { outline:2px solid var(--blue); outline-offset:-1px; }
-  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; color:inherit; border-radius:8px; padding:8px 14px; }
-  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
-  button.primary:hover { background:var(--blue-d); }
-  button:disabled { opacity:.5; cursor:default; }
-  button.small { padding:3px 9px; font-size:13px; }
-  button.danger { color:#b00020; border-color:#e3b0b8; }
-  button[hidden] { display:none; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .row > * { flex:1; min-width:120px; } .row > button { flex:0 0 auto; }
-  .msg { border-radius:8px; padding:8px 12px; margin-top:10px; font-size:14px; }
-  .msg.warn { background:var(--warn); border:1px solid var(--warn-l); }
-  .msg.ok { background:var(--ok); border:1px solid var(--ok-l); }
-  .msg.err { background:var(--err); border:1px solid #d77; }
-  .msg ul { margin:4px 0 0; padding-inline-start:20px; }
-  .de { direction:ltr; text-align:left; }
-  .cur { font-size:13px; color:var(--mute); margin-bottom:6px; }
-  .badge { display:inline-block; padding:0 9px; border-radius:99px; font-size:12px; border:1px solid var(--line); }
-  .badge.gesendet { background:rgba(0,112,192,.15); } .badge.angenommen { background:var(--ok); } .badge.abgelehnt { background:var(--warn); } .badge.storniert { background:var(--err); }
-  .hist div { display:flex; gap:10px; padding:6px 4px; border-bottom:1px solid var(--line); cursor:pointer; font-size:13.5px; align-items:center; }
-  .hist div:hover { background:rgba(0,112,192,.08); }
-  .hist .k { flex:1; direction:ltr; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .more { display:block; text-align:center; margin-top:8px; font-size:13.5px; color:var(--blue); text-decoration:none; }
-  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; animation:r .8s linear infinite; vertical-align:-2px; margin-inline-end:6px; }
-  @keyframes r { to { transform:rotate(360deg); } }
-  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); width:min(440px, 92vw); padding:16px; }
-  dialog::backdrop { background:rgba(0,0,0,.4); }
-  .vrow { padding:8px 6px; border-bottom:1px solid var(--line); cursor:pointer; } .vrow:hover { background:rgba(0,112,192,.08); }
-
+  main { display:grid; grid-template-columns: minmax(320px, 440px) 1fr; grid-template-areas:"req work" "after work" "hist work"; grid-template-rows:auto auto 1fr; gap:0 16px; padding:16px; align-items:start; }
+  .c-req { grid-area:req; } #afterDraft { grid-area:after; } .c-hist { grid-area:hist; } .work { grid-area:work; }
+  .restore:not(:empty) { padding:12px 16px 0; }
+  .tips summary { cursor:pointer; color:var(--blue); font-size:13.5px; padding:2px 0; }
+  .tips .hint { margin-top:6px; }
+  button.big { padding:12px 18px; font-size:16px; }
+  .tabs .ico { display:none; }
   /* ---- Arbeitsbereich (rechts): Tabs + Editor/Vorschau ---- */
-  .work { position:sticky; top:12px; height:calc(100vh - 90px); display:flex; flex-direction:column; min-width:0; }
+  .work { position:sticky; top:calc(var(--hdr,0px) + 12px); height:calc(100vh - var(--hdr,0px) - 30px); display:flex; flex-direction:column; min-width:0; }
   .tabs { display:flex; align-items:center; gap:6px; padding-bottom:8px; font-size:13px; color:var(--mute); flex-wrap:wrap; }
   .tabs button { padding:6px 14px; }
   .tabs button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
@@ -117,7 +88,84 @@
   .ed.blockish { display:block; }
   .ed b { font-weight:700; }
   .ed mark { background:#ffee58; color:inherit; padding:0 1px; }
+
+  .dsend { width:min(520px,94vw); max-height:92vh; overflow:auto; }
+  .dsend select { width:100%; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:9px 10px; } .dsend select option { color:#1b2430; background:#fff; }
+  .dsend .lab { display:block; font-size:12.5px; color:var(--mute); margin:10px 0 3px; }
+  .dsend .chk { display:flex; gap:8px; align-items:center; margin:12px 0 6px; } .dsend .chk input { width:auto; }
+  button.send { background:#25d366; border-color:#1da851; color:#07310f; font-weight:600; width:100%; }
+  /* ---- Handy / schmale Bildschirme (stehen am Ende, damit sie die Basisregeln überschreiben) ---- */
+  @media (max-width: 1050px) {
+    main { grid-template-columns:1fr; grid-template-areas:"req" "work" "after" "hist"; grid-template-rows:none; }
+    .work { position:static !important; height:auto !important; min-height:60vh; }
+    body:not(.has-offer) .work { display:none; }
+  }
+  @media (max-width: 700px) {
+    body { font-size:16px; }
+    main { padding:10px 12px 16px; gap:0; }
+    .card { padding:12px; margin-bottom:10px; border-radius:14px; }
+    .card h2 { font-size:16px; }
+    textarea, input { font-size:16px; padding:10px 12px; }         /* 16px verhindert das automatische Zoomen auf iOS */
+    #req { min-height:30vh; line-height:1.6; } body.has-offer #req { min-height:90px; }
+    button { min-height:44px; }
+    button.big, #btnRev { width:100%; }
+    .c-req .row { margin-top:10px; } .c-req .row > button { flex:1 1 100%; }
+    .c-rev .hint, .c-hist { display:none; }
+    .c-rev .row > * { flex:1 1 100%; }
+    .tabs { position:sticky; top:0; z-index:5; background:var(--bg); padding:6px 0; gap:6px; flex-wrap:nowrap; }
+    .tabs #tabEdit, .tabs #tabPdf { flex:1; padding:8px 6px; font-size:14px; }
+    .tabs .undo { padding:8px 12px; min-width:44px; font-size:18px; } .tabs .undo .lbl { display:none; }
+    .tabs .sp, #asState, #pstate { display:none; }
+    .pane { padding:6px; border-radius:12px; overflow:visible; }
+    .paper { padding:14px 12px 18px; font-size:13px; }
+    .ph { flex-direction:column; align-items:flex-start; gap:8px; } .ph img { width:70%; }
+    .pk { grid-template-columns:1fr; } .pk .meta { align-self:start; margin-top:4px; }
+    table.t th:first-child, table.t td:first-child { width:30px; padding:2px; }
+    .pbt { width:100%; }
+    #afterDraft .row > button { flex:1 1 45%; }
+    #btnPdf { flex:1 1 100% !important; }
+    .paper button { min-height:0; padding:4px 10px; } .paper .tip { display:none; }
+  }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .hint { color:var(--mute); font-size:13px; margin:4px 0 8px; }
+  textarea, input { width:100%; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  textarea { resize:vertical; min-height:96px; }
+  textarea:focus, input:focus { outline:2px solid var(--blue); outline-offset:-1px; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:transparent; color:inherit; border-radius:8px; padding:8px 14px; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+  button.primary:hover { background:var(--blue-d); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.small { padding:3px 9px; font-size:13px; }
+  button.danger { color:#b00020; border-color:#e3b0b8; }
+  button[hidden] { display:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1; min-width:120px; } .row > button { flex:0 0 auto; }
+  .msg { border-radius:8px; padding:8px 12px; margin-top:10px; font-size:14px; }
+  .msg.warn { background:var(--warn); border:1px solid var(--warn-l); }
+  .msg.ok { background:var(--ok); border:1px solid var(--ok-l); }
+  .msg.err { background:var(--err); border:1px solid #d77; }
+  .msg ul { margin:4px 0 0; padding-inline-start:20px; }
+  .de { direction:ltr; text-align:left; }
+  .cur { font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .badge { display:inline-block; padding:0 9px; border-radius:99px; font-size:12px; border:1px solid var(--line); }
+  .badge.gesendet { background:rgba(0,112,192,.15); } .badge.angenommen { background:var(--ok); } .badge.abgelehnt { background:var(--warn); } .badge.storniert { background:var(--err); }
+  .hist div { display:flex; gap:10px; padding:6px 4px; border-bottom:1px solid var(--line); cursor:pointer; font-size:13.5px; align-items:center; }
+  .hist div:hover { background:rgba(0,112,192,.08); }
+  .hist .k { flex:1; direction:ltr; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .more { display:block; text-align:center; margin-top:8px; font-size:13.5px; color:var(--blue); text-decoration:none; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; animation:r .8s linear infinite; vertical-align:-2px; margin-inline-end:6px; }
+  @keyframes r { to { transform:rotate(360deg); } }
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); width:min(440px, 92vw); padding:16px; }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  .vrow { padding:8px 6px; border-bottom:1px solid var(--line); cursor:pointer; } .vrow:hover { background:rgba(0,112,192,.08); }
+
+  @media (hover:none) {
+    .tb { display:none; } .blk:focus-within > .tb, .rowx:focus-within > .tb { display:flex; }
+    .tb { top:-34px; }
+  }
 </style>
+<script src="/nav-auth.js"></script>
 </head>
 <body>
 <header>
@@ -126,33 +174,33 @@
   <span id="firma" class="nr"></span>
 </header>
 
+<div id="restoreBox" class="restore"></div>
 <main>
-  <section>
-    <div id="restoreBox"></div>
-    <div class="card">
-      <h2>1) اكتب طلب العرض</h2>
-      <p class="hint">اكتب بحرية بالعربية أو الألمانية: بيانات العميل، الأعمال، السعر. إذا كان العرض بعدة جداول أو أسعار أو صفحات فاذكر ذلك، مثل: «عرض لشقتين، لكل شقة جدول وسعر منفصل».</p>
+    <div class="card c-req">
+      <h2>اكتب طلب العرض</h2>
+      <details class="tips"><summary>كيف أكتب الطلب؟</summary><p class="hint">اكتب بحرية بالعربية أو الألمانية: بيانات العميل، الأعمال، السعر. إذا كان العرض بعدة جداول أو أسعار أو صفحات فاذكر ذلك، مثل: «عرض لشقتين، لكل شقة جدول وسعر منفصل».</p></details>
       <textarea id="req" placeholder="مثال: عائلة Müller، 35037 Marburg، Am Grün 32. جدولان: (1) أعمال الفاسادة: تنظيف بالضغط، ترميم الشقوق، دهان، السعر 9.500 netto مع السقالة. (2) أعمال داخلية: دهان 3 غرف، السعر 4.200 netto. المدة 3 أسابيع."></textarea>
-      <div class="row" style="margin-top:8px"><button class="primary" id="btnDraft">أنشئ العرض</button></div>
+      <div class="row" style="margin-top:8px"><button class="primary big" id="btnDraft">أنشئ العرض</button></div>
       <div id="draftMsg"></div>
     </div>
 
     <div id="afterDraft" hidden>
-      <div class="card">
-        <h2>2) عدّل بالأوامر (اختياري)</h2>
+      <div class="card c-rev">
+        <h2>عدّل بالأوامر</h2>
         <p class="hint">مثال: «أضف جدولاً للكهرباء»، «غيّر السعر إلى 13.500». ولتعديل كلمة أو بند فقط: انقر عليه مباشرة في العرض.</p>
         <div class="row"><input id="rev" placeholder="اكتب أمر التعديل…"><button id="btnRev">نفّذ</button></div>
         <div id="revMsg"></div>
       </div>
 
       <div class="card">
-        <h2>3) الحفظ والتنزيل</h2>
+        <h2>الحفظ والتنزيل</h2>
         <div class="cur" id="curInfo"></div>
         <div id="phWarn"></div>
         <div class="row" style="margin-top:8px">
           <button class="primary" id="btnPdf">حفظ وتنزيل PDF</button>
           <button id="btnDocx">حفظ وتنزيل Word</button>
         </div>
+        <div class="row" style="margin-top:8px"><button id="btnSend" class="send">✉ حفظ وإرسال للعميل (واتساب / بريد)</button></div>
         <div class="row" style="margin-top:8px">
           <button id="btnSaveOnly" class="small">حفظ فقط</button>
           <button id="btnVers" class="small" hidden>إصدارات سابقة</button>
@@ -162,25 +210,45 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card c-hist">
       <h2>آخر العروض المحفوظة</h2>
       <div id="hist" class="hist"></div>
       <a class="more" href="/offers.html">عرض كل العروض والبحث فيها ←</a>
     </div>
-  </section>
 
   <section class="work">
     <div class="tabs">
       <button id="tabEdit" class="on">✎ تحرير مباشر</button>
       <button id="tabPdf">معاينة PDF <span id="ppages"></span></button>
-      <button id="btnUndo" class="undo" title="تراجع (Ctrl+Z)" disabled>↶ تراجع</button>
-      <button id="btnRedo" class="undo" title="إعادة (Ctrl+Y)" disabled>↷ إعادة</button>
+      <button id="btnUndo" class="undo" title="تراجع (Ctrl+Z)" disabled>↶<span class="lbl"> تراجع</span></button>
+      <button id="btnRedo" class="undo" title="إعادة (Ctrl+Y)" disabled>↷<span class="lbl"> إعادة</span></button>
       <span class="sp"></span><span id="asState"></span><span id="pstate"></span>
     </div>
     <div class="pane" id="paneEdit"><div id="paper" class="paper"></div></div>
     <div class="pane" id="panePdf" hidden><div id="pages" class="pages"></div></div>
   </section>
 </main>
+
+<dialog id="dlgSend" class="dsend">
+  <h2 id="sTitle" style="margin:0 0 8px;font-size:17px">إرسال العرض للعميل</h2>
+  <label class="lab">عميل سابق (اختياري)</label>
+  <select id="sPick"><option value="">— اختر لملء الرقم والبريد —</option></select>
+  <label class="chk"><input type="checkbox" id="sWa" checked> <b>واتساب</b></label>
+  <input id="sTel" class="de" type="tel" inputmode="tel" autocomplete="off" placeholder="رقم الواتساب: 0176 1234567 أو +49176…">
+  <label class="chk"><input type="checkbox" id="sMail"> <b>البريد الإلكتروني</b></label>
+  <input id="sEmail" class="de" type="email" inputmode="email" autocomplete="off" placeholder="name@example.de">
+  <p class="hint" id="sHint"></p>
+  <details class="tips"><summary>تعديل نص الرسالة</summary>
+    <label class="lab">نص الواتساب (<span class="de">{LINK}</span> = رابط تنزيل PDF)</label><textarea id="sWaText" class="de" rows="6"></textarea>
+    <label class="lab">موضوع البريد</label><input id="sSubj" class="de">
+    <label class="lab">نص البريد</label><textarea id="sMailText" class="de" rows="8"></textarea>
+    <label class="chk"><input type="checkbox" id="sDocx"> إرفاق نسخة Word أيضاً</label>
+  </details>
+  <label class="chk"><input type="checkbox" id="sMark" checked> تحويل حالة العرض إلى «مُرسل» بعد الإرسال</label>
+  <div id="sMsg"></div>
+  <div class="row" style="margin-top:10px"><button class="primary big" id="sGo">إرسال</button><button id="sShare" hidden>مشاركة الملف من الجوال</button><button id="sClose">إغلاق</button></div>
+  <div id="sHist" class="hint" style="margin-top:8px"></div>
+</dialog>
 
 <dialog id="dlgVers">
   <h2 style="margin:0 0 6px;font-size:16px">الإصدارات السابقة لهذا العرض</h2>
@@ -217,6 +285,7 @@ function msg(el, kind, text, list) {
 async function api(url, body, opts = {}) {
   const method = opts.method || (body !== undefined ? 'POST' : 'GET');
   const r = await fetch(url, { method, headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = '/login.html?next=' + encodeURIComponent(location.pathname); throw new Error('انتهت الجلسة'); }
   if (!r.ok) { let m = 'حدث خطأ'; try { m = (await r.json()).fehler || m; } catch {} throw new Error(m); }
   return opts.raw ? r : r.json();
 }
@@ -441,7 +510,7 @@ async function refreshVers() {
   try { VERS = await api('/api/offers/' + encodeURIComponent(offer.nr) + '/versions'); $('#btnVers').hidden = !VERS.length; } catch { /* egal */ }
 }
 function setOffer(res, where, { saveDraft = true } = {}) {
-  offer = res.offer; $('#afterDraft').hidden = false; histReset(); updCur();
+  offer = res.offer; $('#afterDraft').hidden = false; document.body.classList.add('has-offer'); histReset(); updCur();
   if (INFO) renderPaper(); else info().then(renderPaper);
   msg(where, res.fragen && res.fragen.length ? 'warn' : '', res.fragen && res.fragen.length ? 'ملاحظات من الذكاء الاصطناعي تحتاج انتباهك:' : '', res.fragen);
   updateWarn(); showTab('edit'); dirty = true; schedulePreview(300); refreshVers();
@@ -453,6 +522,7 @@ $('#btnDraft').onclick = async () => {
   const b = $('#btnDraft'); msg($('#draftMsg'), '', ''); busy(b, true, 'جارٍ إنشاء العرض…');
   try { setOffer(await api('/api/draft', { text: $('#req').value, replaceNr: offer ? offer.nr : undefined }), $('#draftMsg')); info(); }
   catch (e) { msg($('#draftMsg'), 'err', e.message); } finally { busy(b, false); }
+  if (offer && matchMedia('(max-width:1050px)').matches) setTimeout(() => document.querySelector('.work').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
 };
 $('#btnRev').onclick = async () => {
   const b = $('#btnRev'); msg($('#revMsg'), '', ''); busy(b, true, 'جارٍ التنفيذ…');
@@ -474,11 +544,59 @@ async function saveAndDownload(fmt, btn) {
       const a = h('a', { href: URL.createObjectURL(await r.blob()), download: `Angebot_${s.nr}.${fmt}` }); document.body.append(a); a.click(); a.remove();
     }
     msg($('#saveMsg'), 'ok', 'تم حفظ العرض رقم ' + s.nr + (fmt ? ' وتنزيله.' : '.')); loadHist(); info(); refreshVers();
+    return true;
   } catch (e) { msg($('#saveMsg'), 'err', e.message); } finally { busy(btn, false); }
 }
 $('#btnPdf').onclick = () => saveAndDownload('pdf', $('#btnPdf'));
 $('#btnDocx').onclick = () => saveAndDownload('docx', $('#btnDocx'));
 $('#btnSaveOnly').onclick = () => saveAndDownload(null, $('#btnSaveOnly'));
+
+// ---------- Versand (WhatsApp / E-Mail) ----------
+let SI = null;
+const enc = (nr) => encodeURIComponent(nr);
+function sendHist() { $('#sHist').replaceChildren(...(SI && SI.versand.length ? [h('b', {}, 'سجل الإرسال: '), ...SI.versand.slice(-5).reverse().map((v) => h('div', { class: 'de' }, `${new Date(v.ts).toLocaleString('de-DE')} · ${v.kanal} → ${v.an} (${v.von})`))] : []));}
+function sendCheck() { $('#sGo').disabled = !($('#sWa').checked || $('#sMail').checked); }
+$('#btnSend').onclick = async () => {
+  if (!offer) return;
+  if (!(await saveAndDownload(null, $('#btnSend')))) return;          // erst speichern, dann senden
+  msg($('#sMsg'), '', '');
+  try { SI = await api(`/api/offers/${enc(offer.nr)}/send-info`); } catch (e) { msg($('#saveMsg'), 'err', e.message); return; }
+  $('#sTitle').textContent = 'إرسال العرض ' + offer.nr + ' للعميل';
+  $('#sPick').replaceChildren(h('option', { value: '' }, '— عميل سابق (اختياري) —'), ...SI.kunden.map((k, i) => h('option', { value: i }, [k.name, k.telefon, k.email].filter(Boolean).join(' · '))));
+  $('#sTel').value = SI.kontakt.telefon || ''; $('#sEmail').value = SI.kontakt.email || '';
+  $('#sWa').checked = true; $('#sMail').checked = !!SI.kontakt.email;
+  $('#sWaText').value = SI.texte.wa; $('#sSubj').value = SI.texte.betreff; $('#sMailText').value = SI.texte.mail; $('#sDocx').checked = false;
+  $('#sMark').checked = SI.status === 'entwurf'; $('#sMark').parentElement.hidden = SI.status !== 'entwurf';
+  $('#sHint').textContent = 'واتساب: يُفتح التطبيق برسالة جاهزة فيها رابط تنزيل PDF (يعمل ' + SI.tage + ' يوماً)، وتضغط أنت «إرسال» داخل واتساب. البريد: ' + (SI.smtp ? 'يُرسل مباشرة من الخادم مع PDF مرفقاً.' : 'غير مضبوط على الخادم (SMTP)، سيُفتح برنامج البريد برسالة جاهزة فيها الرابط.');
+  $('#sShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] }));
+  sendCheck(); sendHist(); $('#dlgSend').showModal();
+};
+$('#sPick').onchange = () => { const k = SI.kunden[$('#sPick').value]; if (!k) return; $('#sTel').value = k.telefon; $('#sEmail').value = k.email; $('#sWa').checked = !!k.telefon || !k.email; $('#sMail').checked = !!k.email; sendCheck(); };
+$('#sWa').onchange = $('#sMail').onchange = sendCheck; $('#sClose').onclick = () => $('#dlgSend').close();
+$('#sTel').addEventListener('input', () => { if ($('#sTel').value) $('#sWa').checked = true; sendCheck(); });
+$('#sEmail').addEventListener('input', () => { if ($('#sEmail').value) $('#sMail').checked = true; sendCheck(); });
+$('#sGo').onclick = async () => {
+  const kan = [$('#sWa').checked && 'whatsapp', $('#sMail').checked && 'email'].filter(Boolean); msg($('#sMsg'), '', '');
+  const w = kan.includes('whatsapp') ? window.open('', '_blank') : null;           // synchron öffnen, sonst blockiert der Browser das Pop-up
+  busy($('#sGo'), true, 'جارٍ الإرسال…');
+  try {
+    const r = await api(`/api/offers/${enc(offer.nr)}/send`, { kanaele: kan, telefon: $('#sTel').value, email: $('#sEmail').value, waText: $('#sWaText').value, betreff: $('#sSubj').value, mailText: $('#sMailText').value, anDocx: $('#sDocx').checked, markSent: $('#sMark').checked });
+    const lines = [];
+    if (r.whatsapp) { if (w) w.location = r.whatsapp.url; lines.push(h('div', {}, '✓ تم فتح واتساب برسالة جاهزة إلى ' + r.whatsapp.nummer + ' — اضغط «إرسال» داخل واتساب. ', h('a', { href: r.whatsapp.url, target: '_blank' }, 'إن لم يفتح اضغط هنا'))); }
+    else if (w) w.close();
+    if (r.email) lines.push(r.email.ok ? h('div', {}, '✓ أُرسل البريد إلى ' + r.email.an) : h('div', {}, '⚠ ' + r.email.fehler + ' ', r.email.mailto ? h('a', { href: r.email.mailto }, 'فتح برنامج البريد') : ''));
+    msg($('#sMsg'), r.email && !r.email.ok ? 'warn' : 'ok', r.email && !r.email.ok ? 'تنبيه:' : 'تم:'); $('#sMsg .msg').append(...lines);
+    if (r.status && offer) { offer.status = r.status; updCur(); } loadHist();
+    SI = await api(`/api/offers/${enc(offer.nr)}/send-info`); sendHist();
+  } catch (e) { if (w) w.close(); msg($('#sMsg'), 'err', e.message); } finally { busy($('#sGo'), false); sendCheck(); }
+};
+$('#sShare').onclick = async () => {
+  try {
+    const r = await api('/api/render?format=pdf&download=1', { offer }, { raw: true });
+    const f = new File([await r.blob()], `Angebot_${offer.nr}.pdf`, { type: 'application/pdf' });
+    await navigator.share({ files: [f], title: 'Angebot ' + offer.nr, text: $('#sWaText').value.replace('{LINK}', '').trim() });
+  } catch (e) { if (e.name !== 'AbortError') msg($('#sMsg'), 'err', e.message); }
+};
 
 $('#btnCancel').onclick = async () => {
   if (!offer) return;

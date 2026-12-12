@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>سجل التدقيق</title>
+<link rel="stylesheet" href="/common.css"><script src="/nav-auth.js"></script>
+<style>table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{color:var(--mute);font-size:12.5px}.tw{overflow:auto}
+.f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px}@media(max-width:800px){.f{grid-template-columns:1fr 1fr}}td.d{max-width:420px;word-break:break-word;color:var(--mute);font-size:12.5px}</style></head>
+<body><div id="nav"></div><div class="wrap">
+<div class="card"><div class="f"><div><label>بحث</label><input id="q" class="de"></div><div><label>المستخدم</label><select id="u"><option value="">الكل</option></select></div>
+<div><label>الإجراء</label><select id="a"><option value="">الكل</option></select></div><div><label>من</label><input id="fr" type="date"></div><div><label>إلى</label><input id="to" type="date"></div></div>
+<p class="row" style="margin-top:10px"><span id="tot" class="hint"></span><button id="ver">فحص سلامة السجل</button><button id="csv">تصدير CSV</button></p><div id="vm"></div></div>
+<div class="card"><div class="tw"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>الهدف</th><th>التفاصيل</th><th>IP</th></tr></thead><tbody id="rows"></tbody></table></div><div id="em"></div>
+<p><button id="more" hidden>عرض المزيد</button></p></div></div>
+<script src="/common.js"></script><script>
+$('#nav').replaceWith(navbar('audit'));
+const AR={login:'دخول',login_failed:'دخول فاشل',logout:'خروج',draft:'إنشاء مسودة (LLM)',revise:'تعديل بالأمر (LLM)',reserve:'حجز رقم',release:'تحرير رقم',save_new:'حفظ عرض جديد',save_update:'حفظ تعديل',status:'تغيير الحالة',download:'تنزيل',settings_change:'تغيير الإعدادات',next_number:'تعيين الرقم التالي',user_create:'إضافة مستخدم',user_update:'تعديل مستخدم',user_delete:'حذف مستخدم',password_change:'تغيير كلمة المرور',user_bootstrap:'إنشاء المدير الأول',send_whatsapp:'إرسال واتساب',send_email:'إرسال بريد',share_open:'فتح رابط المشاركة (عميل)'};
+let off=0,timer,filled=false; const PAGE=100;
+const qs=()=>new URLSearchParams({q:$('#q').value,user:$('#u').value,action:$('#a').value,from:$('#fr').value,to:$('#to').value});
+async function load(more){ if(!more){off=0;$('#rows').replaceChildren();}
+ try{const p=qs();p.set('limit',PAGE);p.set('offset',off);const r=await api('/api/audit?'+p);
+  if(!filled){filled=true;r.users.forEach((x)=>$('#u').append(h('option',{value:x},x)));r.actions.forEach((x)=>$('#a').append(h('option',{value:x},AR[x]||x)));}
+  r.rows.forEach((e)=>$('#rows').append(h('tr',{},h('td',{class:'de'},new Date(e.ts).toLocaleString('de-DE')),h('td',{class:'de'},e.user+' ('+e.role+')'),h('td',{},AR[e.action]||e.action),h('td',{class:'de'},e.target),h('td',{class:'d de'},e.detail==null?'':typeof e.detail==='string'?e.detail:JSON.stringify(e.detail)),h('td',{class:'de'},e.ip))));
+  off+=r.rows.length;$('#tot').textContent=r.total+' سجل';$('#more').hidden=off>=r.total;}catch(e){msg($('#em'),'err',e.message);}}
+const again=()=>{clearTimeout(timer);timer=setTimeout(()=>load(),250);};
+['q','u','a','fr','to'].forEach((i)=>$('#'+i).addEventListener('input',again));
+$('#more').onclick=()=>load(true);
+$('#csv').onclick=()=>{location.href='/api/audit?format=csv&'+qs();};
+$('#ver').onclick=async()=>{const r=await api('/api/audit/verify');msg($('#vm'),r.ok?'ok':'err',r.ok?`✓ السجل سليم (${r.count} سطراً، السلسلة غير مكسورة).`:`✗ ${r.grund} (السطر ${r.line}).`);};
+api('/api/info').then((i)=>{$('#firma').textContent=i.firma;}); load();
+</script></body></html>

@@ -16,6 +16,7 @@ function msg(el, kind, text, list) {
 async function api(url, body, opts = {}) {
   const method = opts.method || (body !== undefined ? 'POST' : 'GET');
   const r = await fetch(url, { method, headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = '/login.html?next=' + encodeURIComponent(location.pathname); throw new Error('انتهت الجلسة'); }
   if (!r.ok) { let m = 'حدث خطأ'; try { m = (await r.json()).fehler || m; } catch {} throw new Error(m); }
   return opts.raw ? r : r.json();
 }

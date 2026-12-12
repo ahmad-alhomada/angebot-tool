@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>المستخدمون</title>
+<link rel="stylesheet" href="/common.css"><script src="/nav-auth.js"></script>
+<style>table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}th{color:var(--mute);font-size:12.5px}.tw{overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}td select,td button{width:auto;padding:3px 8px;font-size:13px}</style></head>
+<body><div id="nav"></div><div class="wrap">
+<div class="card"><h2>الأدوار</h2><p class="hint"><b>مدير</b>: كل شيء + الإعدادات والمستخدمون وسجل التدقيق. <b>محرر</b>: إنشاء العروض وتعديلها وتغيير حالتها وتنزيلها. <b>مشاهد</b>: عرض العروض وتنزيلها فقط.</p><div id="openwarn"></div></div>
+<div class="card"><h2>مستخدم جديد</h2><div class="grid">
+<div><label>اسم المستخدم</label><input id="nu" class="de" autocomplete="off"></div><div><label>الاسم الظاهر</label><input id="nn"></div>
+<div><label>الدور</label><select id="nr"></select></div><div><label>كلمة المرور (8+)</label><input id="np" type="password" class="de" autocomplete="new-password"></div></div>
+<p><button class="primary" id="add">إضافة</button></p><div id="am"></div></div>
+<div class="card"><div class="tw"><table><thead><tr><th>المستخدم</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>إجراءات</th></tr></thead><tbody id="rows"></tbody></table></div><div id="em"></div></div>
+</div><script src="/common.js"></script><script>
+$('#nav').replaceWith(navbar('users'));
+const RL={viewer:'مشاهد',editor:'محرر',admin:'مدير'}; let ME_; 
+const opts=(sel)=>Object.keys(RL).map((r)=>h('option',{value:r,selected:r===sel},RL[r]));
+$('#nr').replaceChildren(...opts('editor'));
+async function load(){ME_=(await ME).user;const r=await api('/api/users');
+ if(r.open)msg($('#openwarn'),'warn','⚠ لا يوجد مستخدمون: التطبيق مفتوح للجميع. أضف مديراً أولاً — بمجرد إنشاء أول حساب يُطلب تسجيل الدخول للجميع.');
+ $('#rows').replaceChildren(...r.users.map(row));}
+async function act(fn){msg($('#em'),'','');try{await fn();await load();}catch(e){msg($('#em'),'err',e.message);}}
+function row(u){const self=u.username===ME_.username;
+ const sel=h('select',{disabled:self,onchange:()=>act(()=>api('/api/users/'+u.username,{role:sel.value},{method:'PUT'}))},opts(u.role));
+ return h('tr',{},h('td',{class:'de'},h('b',{},u.username)),h('td',{},u.name),h('td',{},sel),
+  h('td',{},u.active?'نشط':'معطّل'),h('td',{class:'de'},u.lastLogin?new Date(u.lastLogin).toLocaleString('de-DE'):'—'),
+  h('td',{},self?'(أنت)':[h('button',{onclick:()=>act(()=>api('/api/users/'+u.username,{active:!u.active},{method:'PUT'}))},u.active?'تعطيل':'تفعيل'),' ',
+   h('button',{onclick:()=>{const p=prompt('كلمة مرور جديدة لـ '+u.username+' (8 أحرف على الأقل):');if(p)act(()=>api('/api/users/'+u.username,{password:p},{method:'PUT'}));}},'كلمة مرور'),' ',
+   h('button',{onclick:()=>{if(confirm('حذف المستخدم '+u.username+'؟'))act(()=>api('/api/users/'+u.username,undefined,{method:'DELETE'}));}},'حذف')]));}
+$('#add').onclick=async()=>{msg($('#am'),'','');try{await api('/api/users',{username:$('#nu').value,name:$('#nn').value,role:$('#nr').value,password:$('#np').value});
+ $('#nu').value=$('#nn').value=$('#np').value='';msg($('#am'),'ok','✓ تمت الإضافة.');await load();}catch(e){msg($('#am'),'err',e.message);}};
+api('/api/info').then((i)=>{$('#firma').textContent=i.firma;}); load();
+</script></body></html>

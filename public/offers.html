@@ -21,9 +21,11 @@
   .stat { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
   .empty { text-align:center; padding:40px; color:var(--mute); }
 </style>
+<script src="/nav-auth.js"></script>
 </head>
 <body>
 <div id="nav"></div>
+<dialog id="dlgP" style="max-width:760px;width:94vw;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><h2 id="pT" style="margin-top:0;font-size:16px"></h2><div id="pB" style="max-height:60vh;overflow:auto"></div><p><button onclick="dlgP.close()">إغلاق</button></p></dialog>
 <div class="wrap">
   <div class="card">
     <div class="filters">
@@ -51,6 +53,7 @@ const ST = Object.keys(STATUS_AR);
 ST.forEach((s) => $('#status').append(h('option', { value: s }, STATUS_AR[s])));
 const params = new URLSearchParams(location.search);
 $('#q').value = params.get('q') || '';
+let EDIT = false; canDo('editor').then((v) => { EDIT = v; load(); });
 let timer = null, seq = 0, firstLoad = true;
 
 async function load() {
@@ -75,7 +78,7 @@ function render(r) {
 }
 
 function row(o) {
-  const sel = h('select', { 'aria-label': 'الحالة', onchange: async () => {
+  const sel = h('select', { disabled: !EDIT, 'aria-label': 'الحالة', onchange: async () => {
     try { await api(`/api/offers/${encodeURIComponent(o.nr)}/status`, { status: sel.value }); o.status = sel.value; badge.className = 'badge ' + o.status; badge.textContent = STATUS_AR[o.status]; msg($('#err'), '', ''); }
     catch (e) { sel.value = o.status; msg($('#err'), 'err', e.message); } } },
     ST.map((s) => h('option', { value: s, selected: s === o.status }, STATUS_AR[s])));
@@ -87,14 +90,24 @@ function row(o) {
     h('td', { class: 'k de' }, o.kunde, h('small', {}, [o.ort, o.betreff].filter(Boolean).join(' · '))),
     h('td', { class: 'de' }, o.preis != null ? fmtAmount(o.preis) + ' €' : '—'),
     h('td', {}, badge, ' ', sel),
-    h('td', {}, h('a', { href: `/?open=${enc}` }, 'فتح وتعديل'), h('a', { href: `/?copy=${enc}`, title: 'ينشئ عرضاً جديداً برقم جديد بنفس المحتوى' }, 'نسخ'),
+    h('td', {}, EDIT ? [h('a', { href: `/?open=${enc}` }, 'فتح وتعديل'), h('a', { href: `/?copy=${enc}`, title: 'ينشئ عرضاً جديداً برقم جديد بنفس المحتوى' }, 'نسخ')] : '',
+      h('a', { href: '#', onclick: (e) => { e.preventDefault(); showPrompts(o.nr); } }, 'الطلبات'),
       h('a', { href: `/api/offers/${enc}/download?format=pdf` }, 'PDF'), h('a', { href: `/api/offers/${enc}/download?format=docx` }, 'Word')));
 }
 
+async function showPrompts(nr) {
+  try {
+    const r = await api(`/api/offers/${encodeURIComponent(nr)}/prompts`);
+    $('#pT').textContent = `الطلبات المستخدمة لإنشاء العرض ${nr}` + (r.erstelltVon ? ` — أنشأه: ${r.erstelltVon}` : '');
+    $('#pB').replaceChildren(...(r.prompts.length ? r.prompts.map((p) => h('div', { class: 'card', style: 'margin-bottom:8px' },
+      h('div', { class: 'hint' }, `${p.typ === 'entwurf' ? 'الطلب الأول' : 'أمر تعديل'} · ${new Date(p.ts).toLocaleString('de-DE')} · ${p.user || ''} · ${p.modell || ''}`),
+      h('div', { class: 'de', style: 'white-space:pre-wrap' }, p.text))) : [h('p', { class: 'hint' }, 'لا توجد طلبات محفوظة لهذا العرض (أُنشئ يدوياً أو قبل تفعيل الميزة).')]));
+    $('#dlgP').showModal();
+  } catch (e) { msg($('#err'), 'err', e.message); }
+}
 const again = () => { clearTimeout(timer); timer = setTimeout(load, 200); };
 $('#q').addEventListener('input', again); $('#year').onchange = load; $('#status').onchange = load;
 api('/api/info').then((i) => { $('#firma').textContent = i.firma; });
-load();
 </script>
 </body>
 </html>
